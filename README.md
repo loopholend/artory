@@ -142,6 +142,3 @@ Refer to the routes folder for per-route usage and request/response shapes.
 ## Troubleshooting
 - Common issues: invalid MONGO_URI, missing Cloudinary or AI keys, CORS origin mismatch, socket connection refused (check VITE_SOCKET_URL).
 - Check server logs for detailed error traces. Use `npm run dev` for hot reload when developing backend.
-
-## License
-Add a LICENSE file (e.g. MIT) or update as appropriate.
