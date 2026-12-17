@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { useSocket } from '../context/SocketContext';
 import api from '../services/api';
 import toast from 'react-hot-toast';
-import { Send, Search, Plus, X, Users, MessageCircle, CornerUpLeft, Edit3, LogOut, UserMinus, Check, MoreVertical, Paperclip, Smile, ShieldCheck, User, Zap, Info, ArrowRight, Shield, Command, Globe, Palette, BadgeCheck, Upload } from 'lucide-react';
+import { Send, Search, Plus, X, Users, MessageCircle, CornerUpLeft, Edit3, LogOut, UserMinus, Check, MoreVertical, Paperclip, Smile, ShieldCheck, User, Zap, Info, ArrowLeft, ArrowRight, Shield, Command, Globe, Palette, BadgeCheck, Upload } from 'lucide-react';
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api','') || 'http://localhost:5000';
 
@@ -294,19 +294,19 @@ export default function Chat() {
   const currentSelected = mode === 'dm' ? selectedDM : selectedGroup;
 
   return (
-    <div className="flex flex-col xl:flex-row min-h-[calc(100vh-12rem)] xl:h-[calc(100vh-12rem)] gap-8 animate-fade-in px-4 lg:px-0 selection:bg-primary selection:text-white">
+    <div className="flex flex-col xl:flex-row min-h-[calc(100vh-9rem)] xl:h-[calc(100vh-12rem)] gap-4 sm:gap-8 animate-fade-in selection:bg-primary selection:text-white">
       {/* Sidebar - Artist Console */}
-      <div className="w-full xl:w-[400px] min-h-[520px] xl:min-h-0 flex flex-col bg-dark-card border border-white/5 rounded-[2.5rem] xl:rounded-[3.5rem] overflow-hidden shadow-[0_40px_80px_-20px_rgba(0,0,0,0.8)] relative group">
+      <div className={`${currentSelected ? 'hidden xl:flex' : 'flex'} w-full xl:w-[400px] min-h-[460px] xl:min-h-0 flex-col bg-dark-card border border-white/5 rounded-3xl xl:rounded-[3.5rem] overflow-hidden shadow-[0_40px_80px_-20px_rgba(0,0,0,0.8)] relative group`}>
         <div className="absolute inset-0 bg-primary/5 opacity-0 group-hover:opacity-100 transition-opacity duration-1000 pointer-events-none" />
         
-        <div className="p-10 pb-6 space-y-8 relative z-10">
+        <div className="p-5 sm:p-10 pb-4 sm:pb-6 space-y-5 sm:space-y-8 relative z-10">
           <div className="flex items-center justify-between">
-            <h2 className="text-3xl font-black text-white tracking-tighter flex items-center gap-4 leading-none">
+            <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tighter flex items-center gap-3 sm:gap-4 leading-none">
                Art <span className="text-primary italic">Links</span>
             </h2>
             <button onClick={() => setShowCreateGroup(true)} title="Join Group"
-              className="w-12 h-12 rounded-2xl bg-gradient-to-br from-primary to-accent flex items-center justify-center text-white shadow-xl shadow-primary/30 hover:scale-110 active:scale-95 transition-all group/plus">
-              <Plus size={22} className="group-hover/plus:rotate-90 transition-transform duration-500" />
+              className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-primary to-accent flex items-center justify-center text-white shadow-xl shadow-primary/30 hover:scale-110 active:scale-95 transition-all group/plus">
+              <Plus size={20} className="group-hover/plus:rotate-90 transition-transform duration-500" />
             </button>
           </div>
           
@@ -338,7 +338,7 @@ export default function Chat() {
           )}
         </div>
 
-        <div className="flex px-10 gap-8 border-b border-white/5 relative z-10">
+        <div className="flex px-5 sm:px-10 gap-6 sm:gap-8 border-b border-white/5 relative z-10">
           {['dm','groups'].map(m => (
             <button key={m} onClick={() => setMode(m)} className={`pb-6 text-[10px] font-black uppercase tracking-[0.3em] flex items-center gap-3 transition-all relative group/tab ${mode === m ? 'text-white' : 'text-gray-600 hover:text-gray-400'}`}>
               {m === 'dm' ? <><MessageCircle size={16} className={`${mode === m ? 'text-primary' : ''}`} /> Direct</> : <><Users size={16} className={`${mode === m ? 'text-primary' : ''}`} /> Community</>}
@@ -405,69 +405,86 @@ export default function Chat() {
       </div>
 
       {/* Main Chat Hub - Admin Panel */}
-      <div className="flex-1 flex flex-col bg-dark-card border border-white/5 rounded-[4rem] overflow-hidden shadow-[0_60px_120px_-30px_rgba(0,0,0,0.9)] relative group/main">
+      <div className={`${!currentSelected ? 'hidden xl:flex' : 'flex'} flex-1 min-h-[calc(100vh-10rem)] xl:min-h-0 flex-col bg-dark-card border border-white/5 rounded-3xl xl:rounded-[4rem] overflow-hidden shadow-[0_60px_120px_-30px_rgba(0,0,0,0.9)] relative group/main`}>
         <div className="absolute inset-0 bg-primary/5 opacity-0 group-hover/main:opacity-100 transition-opacity duration-1000 pointer-events-none" />
         
         {currentSelected ? (
           <>
             {/* Chat Interface Header */}
-            <div className="flex items-center justify-between px-12 py-8 border-b border-white/5 bg-surface/30 backdrop-blur-3xl relative z-10">
-              <div className="flex items-center gap-6">
+            <div className="flex items-center justify-between px-4 sm:px-12 py-4 sm:py-8 border-b border-white/5 bg-surface/30 backdrop-blur-3xl relative z-10 gap-3">
+              <div className="flex items-center gap-3 sm:gap-6 min-w-0">
+                <button
+                  type="button"
+                  onClick={() => { setSelectedDM(null); setSelectedGroup(null); setShowGroupInfo(false); }}
+                  className="xl:hidden w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-gray-300 hover:text-white shrink-0"
+                  aria-label="Back to chats"
+                >
+                  <ArrowLeft size={18} />
+                </button>
                 {mode === 'dm' ? (
                   <>
-                    <div className="relative group/hdr">
-                      <Avatar u={selectedDM} size={14} clickable/>
-                      <div className="absolute -bottom-1 -right-1 w-4.5 h-4.5 bg-green-500 border-[3.5px] border-dark-card rounded-full shadow-lg animate-pulse" />
+                    <div className="relative group/hdr shrink-0">
+                      <Avatar u={selectedDM} size={11} clickable/>
+                      <div className="absolute -bottom-1 -right-1 w-3.5 h-3.5 bg-green-500 border-[3px] border-dark-card rounded-full shadow-lg animate-pulse" />
                     </div>
-                    <div className="space-y-1.5">
-                      <button onClick={() => navigate(`/profile/${selectedDM._id}`)} className="font-black text-white hover:text-primary transition-all tracking-tighter text-2xl leading-none flex items-center gap-3">
-                         {selectedDM.username} <BadgeCheck size={20} className="text-primary fill-primary/10"/>
+                    <div className="space-y-1 min-w-0">
+                      <button onClick={() => navigate(`/profile/${selectedDM._id}`)} className="font-black text-white hover:text-primary transition-all tracking-tighter text-lg sm:text-2xl leading-none flex items-center gap-2 sm:gap-3 truncate">
+                         <span className="truncate">{selectedDM.username}</span> <BadgeCheck size={18} className="text-primary fill-primary/10 shrink-0"/>
                       </button>
                       {typing ? (
-                        <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-2">
                            <div className="flex gap-1">
                               <span className="w-1 h-1 rounded-full bg-primary animate-bounce" />
                               <span className="w-1 h-1 rounded-full bg-primary animate-bounce delay-100" />
                               <span className="w-1 h-1 rounded-full bg-primary animate-bounce delay-200" />
                            </div>
-                           <p className="text-[10px] text-primary font-black uppercase tracking-[0.3em]">Processing Output...</p>
+                           <p className="text-[10px] text-primary font-black uppercase tracking-[0.2em]">Typing...</p>
                         </div>
                       ) : (
-                        <p className="text-[10px] text-green-500/80 font-black uppercase tracking-[0.3em] flex items-center gap-2">
-                           <div className="w-1.5 h-1.5 rounded-full bg-green-500" /> Secure Art Link Active
+                        <p className="text-[9px] sm:text-[10px] text-green-500/80 font-black uppercase tracking-[0.2em] sm:tracking-[0.3em] flex items-center gap-2">
+                           <span className="w-1.5 h-1.5 rounded-full bg-green-500" /> Active
                         </p>
                       )}
                     </div>
                   </>
                 ) : (
                   <>
-                    <div className="w-16 h-16 rounded-[1.5rem] bg-accent/10 border border-accent/20 flex items-center justify-center flex-shrink-0 shadow-2xl">
-                       <Users size={32} className="text-accent opacity-80"/>
+                    <div className="w-11 h-11 sm:w-16 sm:h-16 rounded-2xl sm:rounded-[1.5rem] bg-accent/10 border border-accent/20 flex items-center justify-center flex-shrink-0 shadow-2xl">
+                       <Users size={22} className="text-accent opacity-80"/>
                     </div>
-                    <div className="space-y-1.5">
-                      <button onClick={() => setShowGroupInfo(!showGroupInfo)} className="font-black text-white hover:text-accent transition-all tracking-tighter text-2xl leading-none flex items-center gap-3 group/grp">
-                        {selectedGroup.name} <Command size={18} className="text-accent group-hover/grp:rotate-45 transition-transform" />
+                    <div className="space-y-1 min-w-0">
+                      <button onClick={() => setShowGroupInfo(!showGroupInfo)} className="font-black text-white hover:text-accent transition-all tracking-tighter text-lg sm:text-2xl leading-none flex items-center gap-2 sm:gap-3 group/grp truncate">
+                        <span className="truncate">{selectedGroup.name}</span> <Command size={16} className="text-accent group-hover/grp:rotate-45 transition-transform shrink-0" />
                       </button>
-                      <div className="flex items-center gap-4">
-                        <p className="text-[10px] text-gray-500 font-black uppercase tracking-[0.3em] flex items-center gap-2">
+                      <div className="flex items-center gap-2 sm:gap-4">
+                        <p className="hidden sm:flex text-[10px] text-gray-500 font-black uppercase tracking-[0.3em] items-center gap-2">
                            <Globe size={12} className="text-accent"/> Global Group
                         </p>
-                        <div className="h-3 w-px bg-white/10" />
-                        <p className="text-[10px] text-accent font-black uppercase tracking-[0.3em]">
-                           {selectedGroup.members?.length || 0} Selected Members
+                        <div className="hidden sm:block h-3 w-px bg-white/10" />
+                        <p className="text-[9px] sm:text-[10px] text-accent font-black uppercase tracking-[0.2em] sm:tracking-[0.3em]">
+                           {selectedGroup.members?.length || 0} Members
                         </p>
                       </div>
                     </div>
                   </>
                 )}
               </div>
-
+              {mode === 'groups' && (
+                <button
+                  type="button"
+                  onClick={() => setShowGroupInfo(!showGroupInfo)}
+                  className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-gray-400 hover:text-white shrink-0"
+                  title="Group info"
+                >
+                  <Info size={18} />
+                </button>
+              )}
             </div>
 
             <div className="flex flex-1 overflow-hidden relative z-10">
               {/* Central Art Feed */}
               <div className="flex-1 flex flex-col overflow-hidden">
-                <div className="flex-1 overflow-y-auto px-12 py-12 space-y-10 hide-scrollbar scroll-smooth">
+                <div className="flex-1 overflow-y-auto px-4 sm:px-12 py-5 sm:py-12 space-y-6 sm:space-y-10 hide-scrollbar scroll-smooth">
                   {currentMessages.length === 0 ? (
                     <div className="flex flex-col items-center justify-center h-full space-y-8 opacity-20 group-hover:opacity-40 transition-opacity duration-1000">
                        <div className="w-32 h-32 bg-surface/40 rounded-[3rem] border border-dashed border-white/20 flex items-center justify-center">
@@ -490,10 +507,10 @@ export default function Chat() {
                 </div>
 
                 {/* Input Art Bridge */}
-                <div className="px-12 pb-12 pt-4">
+                <div className="px-4 sm:px-12 pb-4 sm:pb-12 pt-3 sm:pt-4">
                   <ReplyPreview replyTo={mode === 'dm' ? dmReplyTo : groupReplyTo} onCancel={() => mode === 'dm' ? setDmReplyTo(null) : setGroupReplyTo(null)}/>
                   <form onSubmit={mode === 'dm' ? sendDM : sendGroupMsg} className="relative flex items-center group/input shadow-[0_20px_50px_-10px_rgba(0,0,0,0.5)]">
-                    <div className="absolute left-6 flex items-center gap-3">
+                    <div className="hidden sm:flex absolute left-6 items-center gap-3">
                        <button type="button" className="w-12 h-12 rounded-2xl bg-white/5 flex items-center justify-center text-gray-500 hover:text-primary transition-all border border-transparent hover:border-white/10 group/clip">
                           <Paperclip size={20} className="group-hover/clip:rotate-45 transition-transform" />
                        </button>
@@ -505,14 +522,14 @@ export default function Chat() {
                         else setGroupMsg(e.target.value);
                       }}
                       onBlur={() => { if (mode === 'dm' && socket && selectedDM) socket.emit('stop_typing', { senderId: user._id, receiverId: selectedDM._id }); }}
-                      placeholder={mode === 'dm' ? 'Type a message...' : `Sending to group: ${selectedGroup?.name}...`}
-                      className="w-full bg-surface/40 backdrop-blur-3xl border-2 border-white/5 rounded-[2.5rem] pl-20 pr-40 py-6 text-[15px] font-medium text-white placeholder-gray-600 focus:outline-none focus:border-primary/50 transition-all duration-500 shadow-inner group-focus-within/input:bg-surface/60"
+                      placeholder={mode === 'dm' ? 'Type a message...' : `Message ${selectedGroup?.name}...`}
+                      className="w-full bg-surface/40 backdrop-blur-3xl border-2 border-white/5 rounded-2xl sm:rounded-[2.5rem] pl-4 sm:pl-20 pr-16 sm:pr-40 py-4 sm:py-6 text-sm sm:text-[15px] font-medium text-white placeholder-gray-600 focus:outline-none focus:border-primary/50 transition-all duration-500 shadow-inner group-focus-within/input:bg-surface/60"
                     />
-                    <div className="absolute right-6 flex items-center gap-4">
+                    <div className="absolute right-2 sm:right-6 flex items-center gap-4">
 
-                       <button type="submit" disabled={!(mode === 'dm' ? dmMsg : groupMsg).trim()} className="h-14 px-8 bg-gradient-to-r from-primary to-accent rounded-[1.5rem] flex items-center justify-center gap-3 text-white shadow-2xl shadow-primary/40 hover:shadow-primary/60 transition-all hover:-translate-y-1 active:scale-95 disabled:opacity-20 disabled:translate-y-0 group/send">
+                       <button type="submit" disabled={!(mode === 'dm' ? dmMsg : groupMsg).trim()} className="h-10 sm:h-14 px-4 sm:px-8 bg-gradient-to-r from-primary to-accent rounded-xl sm:rounded-[1.5rem] flex items-center justify-center gap-3 text-white shadow-2xl shadow-primary/40 hover:shadow-primary/60 transition-all sm:hover:-translate-y-1 active:scale-95 disabled:opacity-20 disabled:translate-y-0 group/send">
                           <span className="text-[10px] font-black uppercase tracking-[0.3em] hidden sm:block">Send</span>
-                          <Send size={20} className="group-hover/send:translate-x-1 group-hover/send:-translate-y-1 transition-transform" />
+                          <Send size={18} className="group-hover/send:translate-x-1 group-hover/send:-translate-y-1 transition-transform" />
                        </button>
                     </div>
                   </form>
@@ -521,10 +538,10 @@ export default function Chat() {
 
               {/* Community Intelligence Panel */}
               {mode === 'groups' && showGroupInfo && selectedGroup && (
-                <div className="w-[380px] border-l border-white/5 bg-surface/20 backdrop-blur-3xl flex flex-col overflow-hidden animate-slide-right relative">
+                <div className="fixed inset-0 z-50 bg-[#0c0d0f] xl:static xl:w-[380px] xl:border-l border-white/5 xl:bg-surface/20 backdrop-blur-3xl flex flex-col overflow-hidden animate-slide-right">
                   <div className="absolute inset-0 bg-accent/5 opacity-30 pointer-events-none" />
                   
-                  <div className="p-10 border-b border-white/5 relative z-10">
+                  <div className="p-6 sm:p-10 border-b border-white/5 relative z-10">
                     <div className="flex items-center justify-between mb-10">
                       <h3 className="text-[10px] font-black text-gray-500 uppercase tracking-[0.4em] flex items-center gap-3">
                          <Info size={16} className="text-accent"/> Group Intel
@@ -653,20 +670,20 @@ export default function Chat() {
 
       {/* Join Group Modal */}
       {showCreateGroup && (
-        <div className="fixed inset-0 bg-dark/95 z-[100] flex items-center justify-center p-6 backdrop-blur-2xl animate-fade-in selection:bg-accent selection:text-white">
-          <div className="bg-[#0c0d0f] border-2 border-white/10 rounded-[4rem] p-16 w-full max-w-2xl shadow-[0_0_120px_rgba(0,0,0,0.8)] animate-slide-up relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-80 h-80 bg-primary/10 rounded-full -mr-40 -mt-40 blur-[100px] animate-pulse" />
-            <div className="absolute bottom-0 left-0 w-64 h-64 bg-accent/10 rounded-full -ml-32 -mb-32 blur-[100px] animate-pulse delay-1000" />
+        <div className="fixed inset-0 bg-dark/95 z-[100] flex items-center justify-center p-3 sm:p-6 backdrop-blur-2xl animate-fade-in selection:bg-accent selection:text-white">
+          <div className="bg-[#0c0d0f] border-2 border-white/10 rounded-3xl sm:rounded-[4rem] p-6 sm:p-16 w-full max-w-2xl max-h-[92vh] overflow-y-auto shadow-[0_0_120px_rgba(0,0,0,0.8)] animate-slide-up relative">
+            <div className="absolute top-0 right-0 w-80 h-80 bg-primary/10 rounded-full -mr-40 -mt-40 blur-[100px] animate-pulse pointer-events-none" />
+            <div className="absolute bottom-0 left-0 w-64 h-64 bg-accent/10 rounded-full -ml-32 -mb-32 blur-[100px] animate-pulse delay-1000 pointer-events-none" />
             
-            <div className="flex justify-between items-start mb-14 relative z-10">
-              <div className="space-y-3">
-                <h3 className="text-5xl font-black text-white tracking-tighter leading-none flex items-center gap-6">
-                   <Users size={48} className="text-primary"/> New <span className="text-primary italic">Group</span>
+            <div className="flex justify-between items-start mb-8 sm:mb-14 relative z-10 gap-4">
+              <div className="space-y-2 sm:space-y-3">
+                <h3 className="text-2xl sm:text-5xl font-black text-white tracking-tighter leading-none flex items-center gap-3 sm:gap-6">
+                   <Users size={32} className="text-primary shrink-0"/> New <span className="text-primary italic">Group</span>
                 </h3>
-                <p className="text-[11px] font-black text-gray-500 uppercase tracking-[0.5em] ml-1">Initializing public art hub architecture</p>
+                <p className="text-[10px] sm:text-[11px] font-black text-gray-500 uppercase tracking-[0.25em] sm:tracking-[0.5em] ml-1">Initializing public art hub architecture</p>
               </div>
-              <button onClick={() => setShowCreateGroup(false)} className="w-16 h-16 rounded-[1.5rem] bg-white/5 border border-white/10 flex items-center justify-center text-gray-500 hover:text-white transition-all hover:bg-white/10 hover:rotate-90 duration-500">
-                 <X size={32}/>
+              <button onClick={() => setShowCreateGroup(false)} className="w-11 h-11 sm:w-16 sm:h-16 rounded-2xl sm:rounded-[1.5rem] bg-white/5 border border-white/10 flex items-center justify-center text-gray-500 hover:text-white transition-all hover:bg-white/10 hover:rotate-90 duration-500 shrink-0">
+                 <X size={24}/>
               </button>
             </div>
             
