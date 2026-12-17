@@ -57,19 +57,19 @@ function TopHeader() {
   }, []);
 
   return (
-    <div id="top-header" className="sticky top-0 z-[40] bg-dark/40 backdrop-blur-3xl border-b border-white/5 shadow-2xl">
-      <div className="flex items-center justify-between px-10 py-5 max-w-[1500px] mx-auto">
+    <div id="top-header" className="sticky top-0 z-[40] bg-dark/60 backdrop-blur-3xl border-b border-white/5 shadow-2xl">
+      <div className="flex items-center justify-between px-3 py-3 sm:px-6 sm:py-4 lg:px-10 lg:py-5 gap-2.5 sm:gap-4 max-w-[1500px] mx-auto">
         {/* Art Search Console */}
-        <div ref={searchRef} className="flex-1 max-w-2xl group/search relative">
+        <div ref={searchRef} className="flex-1 min-w-0 max-w-2xl group/search relative">
           <form onSubmit={handleSearch} className="relative">
-            <div className="absolute left-5 top-1/2 -translate-y-1/2 flex items-center gap-2">
-               <Search size={18} className="text-gray-600 group-focus-within/search:text-primary transition-colors duration-500" />
+            <div className="absolute left-3.5 sm:left-5 top-1/2 -translate-y-1/2 flex items-center gap-2">
+               <Search size={16} className="text-gray-600 group-focus-within/search:text-primary transition-colors duration-500" />
             </div>
             <input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search artists..."
-              className="w-full bg-surface/30 border-2 border-white/5 rounded-2xl pl-14 pr-6 py-4 text-xs font-black text-white placeholder-gray-700 focus:outline-none focus:border-primary/50 focus:bg-surface/50 transition-all duration-500 shadow-inner uppercase tracking-widest"
+              className="w-full bg-surface/30 border-2 border-white/5 rounded-2xl pl-10 sm:pl-14 pr-3 sm:pr-6 py-2.5 sm:py-4 text-xs font-black text-white placeholder-gray-700 focus:outline-none focus:border-primary/50 focus:bg-surface/50 transition-all duration-500 shadow-inner uppercase tracking-widest"
             />
             <div className="absolute right-5 top-1/2 -translate-y-1/2 hidden md:flex items-center gap-2 bg-dark/60 px-3 py-1.5 rounded-lg border border-white/5 opacity-40 group-focus-within/search:opacity-100 transition-opacity">
                <Command size={10} className="text-gray-500" />
@@ -112,35 +112,35 @@ function TopHeader() {
         </div>
 
         {/* Console Controls */}
-        <div className="flex items-center gap-5 ml-10">
-          <div className="flex items-center gap-3 bg-surface/20 p-2 rounded-2xl border border-white/5 shadow-2xl">
-             <button className="h-12 w-12 rounded-xl bg-white/5 text-gray-500 hover:text-primary hover:bg-white/10 transition-all flex items-center justify-center group/ctrl" onClick={() => navigate('/explore')} title="Art Grid">
-               <LayoutGrid size={20} className="group-hover/ctrl:scale-110 transition-transform" />
+        <div className="flex items-center gap-2 sm:gap-5 ml-1 sm:ml-6 lg:ml-10 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-3 bg-surface/20 p-1.5 sm:p-2 rounded-2xl border border-white/5 shadow-2xl">
+             <button className="h-9 w-9 sm:h-12 sm:w-12 rounded-xl bg-white/5 text-gray-500 hover:text-primary hover:bg-white/10 transition-all flex items-center justify-center group/ctrl" onClick={() => navigate('/explore')} title="Art Grid">
+               <LayoutGrid size={18} className="group-hover/ctrl:scale-110 transition-transform" />
              </button>
-             <button className="h-12 w-12 rounded-xl bg-gradient-to-br from-primary to-accent text-white shadow-lg shadow-primary/20 hover:shadow-primary/40 transition-all flex items-center justify-center group/ctrl active:scale-95" onClick={() => navigate('/upload')} title="Post Vision">
-               <Camera size={20} className="group-hover/ctrl:scale-110 transition-transform" />
+             <button className="h-9 w-9 sm:h-12 sm:w-12 rounded-xl bg-gradient-to-br from-primary to-accent text-white shadow-lg shadow-primary/20 hover:shadow-primary/40 transition-all flex items-center justify-center group/ctrl active:scale-95" onClick={() => navigate('/upload')} title="Post Vision">
+               <Camera size={18} className="group-hover/ctrl:scale-110 transition-transform" />
              </button>
           </div>
           
-          <div className="h-10 w-px bg-white/10" />
+          <div className="hidden sm:block h-10 w-px bg-white/10" />
 
           <div
-            className="flex items-center gap-4 pl-2 pr-5 py-2 rounded-2xl bg-surface/40 border-2 border-white/5 hover:border-primary/40 transition-all cursor-pointer group shadow-2xl overflow-hidden relative"
+            className="flex items-center gap-3 sm:gap-4 p-1.5 sm:pl-2 sm:pr-5 sm:py-2 rounded-2xl bg-surface/40 border-2 border-white/5 hover:border-primary/40 transition-all cursor-pointer group shadow-2xl overflow-hidden relative"
             onClick={() => navigate('/profile')}
           >
              <div className="absolute inset-0 bg-primary/5 opacity-0 group-hover:opacity-100 transition-opacity" />
-             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center overflow-hidden ring-1 ring-white/10 group-hover:scale-110 transition-transform relative z-10">
+             <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center overflow-hidden ring-1 ring-white/10 group-hover:scale-110 transition-transform relative z-10">
                {profileImg ? (
                  <img src={profileImg} alt="" className="w-full h-full object-cover" />
                ) : (
-                 <User size={20} className="text-primary" />
+                 <User size={18} className="text-primary" />
                )}
              </div>
-             <div className="text-left relative z-10">
+             <div className="hidden sm:block text-left relative z-10">
                 <p className="text-[10px] font-black text-white uppercase tracking-widest leading-none mb-1">{user?.username || 'Unknown Artist'}</p>
                 <div className="flex items-center gap-2">
                    <div className="w-1 h-1 rounded-full bg-green-500 animate-pulse" />
-                   <p className="text-[8px] font-black text-gray-500 uppercase tracking-widest leading-none">Read</p>
+                   <p className="text-[8px] font-black text-gray-500 uppercase tracking-widest leading-none">Active</p>
                 </div>
              </div>
           </div>
@@ -154,14 +154,29 @@ export default function Layout() {
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[#0c0d0f] w-full selection:bg-primary selection:text-white">
+    <div className="flex flex-col md:flex-row min-h-screen md:h-screen overflow-x-hidden md:overflow-hidden bg-[#0c0d0f] w-full selection:bg-primary selection:text-white">
       <Sidebar open={open} setOpen={setOpen} />
-      <main className="flex-1 h-screen overflow-y-auto w-full hide-scrollbar scroll-smooth">
+      <main className="flex-1 min-w-0 md:h-screen md:overflow-y-auto w-full hide-scrollbar scroll-smooth">
         <TopHeader />
-        <div className="max-w-[1500px] mx-auto p-10">
+        <div className="max-w-[1500px] mx-auto px-4 py-5 sm:p-6 lg:p-10">
           <Outlet />
         </div>
       </main>
+      <Toaster position="top-right" toastOptions={{
+        style: { 
+          background: '#0c0d0f', 
+          color: '#E2E8F0', 
+          border: '2px solid rgba(124,58,237,0.2)',
+          borderRadius: '1.5rem',
+          padding: '16px 24px',
+          fontWeight: '900',
+          fontSize: '11px',
+          textTransform: 'uppercase',
+          letterSpacing: '0.1em'
+        },
+        success: { iconTheme: { primary: '#7C3AED', secondary: '#fff' } },
+        error: { iconTheme: { primary: '#ef4444', secondary: '#fff' } }
+      }} />
     </div>
   );
 }

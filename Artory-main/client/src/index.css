@@ -5,6 +5,10 @@
 
 @layer base {
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    overflow-x: hidden;
+    max-width: 100%;
+  }
   body {
     @apply bg-[#0c0d0f] text-gray-200 font-sans min-h-screen selection:bg-primary selection:text-white;
   }
@@ -24,11 +28,11 @@
 
 @layer components {
   .btn-primary {
-    @apply bg-gradient-to-r from-primary to-accent text-white font-black px-8 py-4 rounded-2xl transition-all duration-500 hover:shadow-[0_15px_30px_rgba(124,58,237,0.4)] hover:scale-[1.02] active:scale-95 border-none uppercase tracking-[0.2em] text-[10px];
+    @apply bg-gradient-to-r from-primary to-accent text-white font-black px-5 sm:px-8 py-3.5 sm:py-4 rounded-2xl transition-all duration-500 hover:shadow-[0_15px_30px_rgba(124,58,237,0.4)] hover:scale-[1.02] active:scale-95 border-none uppercase tracking-[0.2em] text-[10px];
   }
 
   .btn-outline {
-    @apply border border-white/10 bg-white/5 text-gray-300 font-black px-8 py-4 rounded-2xl transition-all duration-300 hover:border-primary/50 hover:text-white hover:bg-primary/10 active:scale-95 uppercase tracking-[0.2em] text-[10px];
+    @apply border border-white/10 bg-white/5 text-gray-300 font-black px-5 sm:px-8 py-3.5 sm:py-4 rounded-2xl transition-all duration-300 hover:border-primary/50 hover:text-white hover:bg-primary/10 active:scale-95 uppercase tracking-[0.2em] text-[10px];
   }
 
   .card {

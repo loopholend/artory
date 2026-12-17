@@ -76,14 +76,18 @@ export const MobileSidebar = ({ className, children, ...props }) => {
   return (
     <div
       className={cn(
-        "h-14 px-4 py-4 flex flex-row md:hidden items-center justify-between bg-dark-card border-b border-dark-border w-full z-40"
+        "h-14 px-4 py-3 flex flex-row md:hidden items-center justify-between bg-dark-card border-b border-dark-border w-full z-40 shrink-0"
       )}
       {...props}
     >
       <div className="flex justify-between w-full items-center">
-        <button className="text-white" onClick={() => setOpen(!open)}>
-          <IconMenu2 className="h-6 w-6" />
+        <button type="button" aria-label="Open menu" className="text-white p-1.5 rounded-xl bg-white/5 border border-white/10" onClick={() => setOpen(!open)}>
+          <IconMenu2 className="h-5 w-5" />
         </button>
+        <NavLink to="/feed" className="text-sm font-black uppercase tracking-[0.3em] text-white">
+          ART<span className="text-primary italic">ORY</span>
+        </NavLink>
+        <div className="w-8" />
       </div>
       <AnimatePresence>
         {open && (
@@ -96,13 +100,13 @@ export const MobileSidebar = ({ className, children, ...props }) => {
               ease: "easeInOut",
             }}
             className={cn(
-              "fixed h-full w-full inset-0 bg-dark-card p-4 z-[100] flex flex-col gap-4",
-              className
+              className,
+              "fixed inset-0 h-full w-full bg-[#0c0d0f] p-4 z-[100] flex flex-col gap-4 overflow-y-auto"
             )}
           >
-            <div className="flex justify-end">
-              <button className="text-white" onClick={() => setOpen(false)}>
-                <IconX className="h-6 w-6" />
+            <div className="flex justify-end shrink-0">
+              <button type="button" aria-label="Close menu" className="text-white p-2 rounded-xl bg-white/5 border border-white/10" onClick={() => setOpen(false)}>
+                <IconX className="h-5 w-5" />
               </button>
             </div>
             {children}
@@ -114,7 +118,14 @@ export const MobileSidebar = ({ className, children, ...props }) => {
 };
 
 export const SidebarLink = ({ link, className, onClick, ...props }) => {
-  const { open, animate } = useSidebar();
+  const { open, animate, setOpen } = useSidebar();
+
+  const handleClick = (e) => {
+    onClick?.(e);
+    if (typeof window !== 'undefined' && window.innerWidth < 768) {
+      setOpen(false);
+    }
+  };
   
   const content = (
     <>
@@ -135,7 +146,7 @@ export const SidebarLink = ({ link, className, onClick, ...props }) => {
     return (
       <NavLink
         to={link.to}
-        onClick={onClick}
+        onClick={handleClick}
         className={({ isActive }) => cn(
           "flex items-center justify-start gap-3 group/sidebar py-2.5 px-3 rounded-xl hover:bg-surface cursor-pointer text-gray-400 hover:text-white transition-all duration-200",
           isActive ? "text-white bg-gradient-to-r from-primary/20 to-accent/10 border-l-[3px] border-primary" : "",
@@ -150,7 +161,7 @@ export const SidebarLink = ({ link, className, onClick, ...props }) => {
 
   return (
     <div
-      onClick={onClick}
+      onClick={handleClick}
       className={cn(
         "flex items-center justify-start gap-3 group/sidebar py-2.5 px-3 rounded-xl hover:bg-surface cursor-pointer text-gray-400 hover:text-white transition-all duration-200",
         className

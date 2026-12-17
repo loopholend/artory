@@ -5,8 +5,13 @@ const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(() => {
-    const stored = localStorage.getItem('artory_user');
-    return stored ? JSON.parse(stored) : null;
+    try {
+      const stored = localStorage.getItem('artory_user');
+      return stored ? JSON.parse(stored) : null;
+    } catch {
+      localStorage.removeItem('artory_user');
+      return null;
+    }
   });
   const [loading, setLoading] = useState(true);
 
@@ -23,9 +28,8 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   const login = async (email, password) => {
-    let username = email;
-    if (email.includes('@')) username = email.split('@')[0];
-    const res = await api.post('/auth/login', { username, password });
+    const cleanIdentifier = typeof email === 'string' ? email.trim() : '';
+    const res = await api.post('/auth/login', { email: cleanIdentifier, password });
     localStorage.setItem('artory_token', res.data.token);
     localStorage.setItem('artory_user', JSON.stringify(res.data));
     setUser(res.data);
@@ -33,7 +37,12 @@ export const AuthProvider = ({ children }) => {
   };
 
   const register = async (data) => {
-    const res = await api.post('/auth/register', data);
+    const payload = {
+      ...data,
+      username: typeof data?.username === 'string' ? data.username.trim() : '',
+      email: typeof data?.email === 'string' ? data.email.trim().toLowerCase() : '',
+    };
+    const res = await api.post('/auth/register', payload);
     localStorage.setItem('artory_token', res.data.token);
     localStorage.setItem('artory_user', JSON.stringify(res.data));
     setUser(res.data);

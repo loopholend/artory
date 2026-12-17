@@ -11,7 +11,7 @@ export const SocketProvider = ({ children }) => {
   useEffect(() => {
     let instance = null;
     if (user) {
-      instance = io(import.meta.env.VITE_SOCKET_URL || 'http://localhost:8080');
+      instance = io(import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000');
       instance.emit('user_online', user._id);
       setSocket(instance);
     } else {

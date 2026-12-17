@@ -170,7 +170,7 @@ export default function CreatePostModal({ communityId, isAdultUser, onClose, onS
         {/* Step 2: Post Form */}
         {step === 2 && (
           <form onSubmit={handleSubmit} className="relative z-10">
-            <div className="p-8 space-y-6 max-h-[70vh] overflow-y-auto hide-scrollbar">
+            <div className="p-4 sm:p-8 space-y-5 sm:space-y-6 max-h-[70vh] overflow-y-auto hide-scrollbar">
 
               {/* Image Upload Zone */}
               <div className="space-y-2">
@@ -275,7 +275,7 @@ export default function CreatePostModal({ communityId, isAdultUser, onClose, onS
               </div>
 
               {/* Category & Options Row */}
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {/* Category */}
                 <div className="space-y-2">
                   <label className="text-[10px] font-black text-gray-500 uppercase tracking-[0.3em]">Category</label>
@@ -379,7 +379,7 @@ export default function CreatePostModal({ communityId, isAdultUser, onClose, onS
             </div>
 
             {/* Footer Actions */}
-            <div className="flex items-center gap-4 px-8 pb-8 pt-2 relative z-10">
+            <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 px-4 sm:px-8 pb-5 sm:pb-8 pt-2 relative z-10">
               <button
                 type="submit"
                 disabled={isSubmitting || !file || !form.title.trim()}

@@ -24,12 +24,15 @@ const navItems = [
 ];
 
 function DataInjectionButton() {
-  const { open, animate } = useSidebar();
+  const { open, animate, setOpen } = useSidebar();
   const navigate = useNavigate();
 
   return (
     <button
-      onClick={() => navigate('/upload')}
+      onClick={() => {
+        navigate('/upload');
+        if (typeof window !== 'undefined' && window.innerWidth < 768) setOpen(false);
+      }}
       className={`w-full flex items-center justify-center gap-3 bg-gradient-to-r from-primary to-accent text-white font-black rounded-2xl transition-all duration-500 hover:shadow-[0_15px_30px_rgba(124,58,237,0.4)] hover:scale-[1.02] active:scale-95 overflow-hidden group shadow-2xl relative border border-white/10 ${animate && !open ? 'px-0 py-3.5' : 'px-5 py-3.5'}`}
     >
       <div className="absolute inset-0 bg-white/20 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700 pointer-events-none" />
@@ -44,7 +47,7 @@ function DataInjectionButton() {
 }
 
 function IdentityMember() {
-  const { open, animate } = useSidebar();
+  const { open, animate, setOpen } = useSidebar();
   const { user } = useAuth();
   const navigate = useNavigate();
   
@@ -59,7 +62,10 @@ function IdentityMember() {
   return (
     <div 
       className="flex items-center gap-4 p-3 rounded-2xl bg-surface/30 border border-white/5 hover:border-primary/40 cursor-pointer transition-all duration-500 group shadow-xl"
-      onClick={() => navigate('/profile')}
+      onClick={() => {
+        navigate('/profile');
+        if (typeof window !== 'undefined' && window.innerWidth < 768) setOpen(false);
+      }}
     >
       <div className="relative shrink-0">
         {profileImg ? (
@@ -157,7 +163,7 @@ export default function Sidebar({ open, setOpen }) {
         <SidebarBody className="justify-between gap-6 bg-[#0c0d0f] h-full z-40 relative border-r border-white/5 shadow-2xl">
           <div className="flex flex-1 flex-col overflow-y-auto overflow-x-hidden hide-scrollbar">
             {/* Art Brand Section */}
-            <div className="flex items-center gap-4 mb-8 px-2 py-4 group cursor-pointer" onClick={() => navigate('/')}>
+            <div className="flex items-center gap-4 mb-6 sm:mb-8 px-2 py-3 sm:py-4 group cursor-pointer" onClick={() => { navigate('/'); if (typeof window !== 'undefined' && window.innerWidth < 768) setOpen(false); }}>
               <ArtoryLogo size={48} showText={open} />
             </div>
 
@@ -217,13 +223,13 @@ export default function Sidebar({ open, setOpen }) {
       {showNotifs && (
         <div
           ref={notifPanelRef}
-          className="fixed top-8 left-28 z-[9999] w-96 bg-[#0c0d0f] border-2 border-white/10 rounded-[2.5rem] shadow-[0_50px_100px_-20px_rgba(0,0,0,0.9)] overflow-hidden animate-slide-right flex flex-col"
+          className="fixed top-16 left-3 right-3 sm:top-8 sm:left-28 sm:right-auto z-[9999] sm:w-96 bg-[#0c0d0f] border-2 border-white/10 rounded-3xl sm:rounded-[2.5rem] shadow-[0_50px_100px_-20px_rgba(0,0,0,0.9)] overflow-hidden animate-slide-right flex flex-col"
           style={{ maxHeight: '75vh' }}
         >
           <div className="absolute inset-0 bg-primary/5 opacity-40 pointer-events-none" />
           
           {/* Panel Header */}
-          <div className="flex justify-between items-center px-8 py-6 border-b border-white/5 bg-surface/30 backdrop-blur-3xl relative z-10">
+          <div className="flex justify-between items-center px-5 sm:px-8 py-4 sm:py-6 border-b border-white/5 bg-surface/30 backdrop-blur-3xl relative z-10">
             <div>
                <h3 className="font-black text-white text-lg tracking-tighter">Art <span className="text-primary italic">Alerts</span></h3>
                <p className="text-[9px] font-black text-gray-600 uppercase tracking-widest mt-1">Inbound system signals</p>
