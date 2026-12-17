@@ -3,9 +3,13 @@ const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 const User = require('../models/User');
 
-const ADMIN_USERNAME = 'admin';
-const ADMIN_EMAIL = 'admin@artory.com';
-const ADMIN_PASSWORD = 'Admin@123';
+const ADMIN_USERNAME = process.env.ADMIN_USERNAME || 'admin';
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@artory.com';
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
+
+if (!ADMIN_PASSWORD) {
+  throw new Error('ADMIN_PASSWORD environment variable is required to seed the admin account.');
+}
 
 async function seedAdmin() {
   try {
@@ -32,8 +36,6 @@ async function seedAdmin() {
       });
       console.log(`Admin account created: ${ADMIN_EMAIL}`);
     }
-
-    console.log(`Password: ${ADMIN_PASSWORD}`);
   } catch (error) {
     console.error(`Failed to seed admin: ${error.message}`);
     process.exitCode = 1;

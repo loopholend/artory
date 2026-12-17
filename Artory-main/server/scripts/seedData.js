@@ -1,6 +1,7 @@
 require('dotenv').config();
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
+const crypto = require('crypto');
 
 const User = require('../models/User');
 const Admin = require('../models/Admin');
@@ -32,9 +33,9 @@ const seedDatabase = async () => {
     // 2. Hash passwords
     console.log('🔑 Generating password hashes...');
     const salt = await bcrypt.genSalt(10);
-    const adminPassword = await bcrypt.hash('Admin@123', salt);
-    const artistPassword = await bcrypt.hash('Artist@123', salt);
-    const buyerPassword = await bcrypt.hash('Buyer@123', salt);
+    const adminPassword = await bcrypt.hash(process.env.SEED_ADMIN_PASSWORD || crypto.randomBytes(12).toString('hex'), salt);
+    const artistPassword = await bcrypt.hash(process.env.SEED_ARTIST_PASSWORD || crypto.randomBytes(12).toString('hex'), salt);
+    const buyerPassword = await bcrypt.hash(process.env.SEED_BUYER_PASSWORD || crypto.randomBytes(12).toString('hex'), salt);
 
     // 3. Seed Users
     console.log('👥 Seeding users...');
@@ -163,10 +164,10 @@ const seedDatabase = async () => {
 
     console.log('\n🌟 Seeding Completed Successfully! 🌟');
     console.log('====================================');
-    console.log('Demo Credentials for Testing APIs:');
-    console.log('1. Admin:    email: admin_seed@artory.com  | password: Admin@123');
-    console.log('2. Artist:   email: vincent@artory.com     | password: Artist@123');
-    console.log('3. Customer: email: collector@artory.com   | password: Buyer@123');
+    console.log('Demo Accounts Seeded (use configured SEED_*_PASSWORD env vars):');
+    console.log('1. Admin:    email: admin_seed@artory.com');
+    console.log('2. Artist:   email: vincent@artory.com');
+    console.log('3. Customer: email: collector@artory.com');
     console.log('====================================\n');
 
   } catch (error) {
