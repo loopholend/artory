@@ -3,9 +3,10 @@ import { useNavigate } from 'react-router-dom';
 import { Search, User, Sparkles, Bot, PenTool, Heart, ArrowRight, Users, Trophy, GraduationCap, Upload, Handshake, Zap, TrendingUp, Palette, Compass, MessageCircle, Globe, ShieldCheck, Command, BadgeCheck, ZapOff, Fingerprint } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
+import { getUniqueLikeCount } from '../context/LikeContext';
 import ArtoryLogo from '../components/ArtoryLogo';
 
-const API_BASE = import.meta.env.VITE_API_URL?.replace('/api','') || 'http://localhost:8080';
+const API_BASE = import.meta.env.VITE_API_URL?.replace('/api','') || 'http://localhost:5000';
 
 const categories = [
   { name: "Digital Art", count: "12.6k artworks", icon: Sparkles, color: "text-blue-400", bg: "from-blue-500/20 to-blue-600/10" },
@@ -23,21 +24,21 @@ export default function Home() {
   const [loadingArt, setLoadingArt] = useState(true);
 
   useEffect(() => {
-    fetch(`${API_BASE}/api/artworks`)
+    fetch(`${API_BASE}/api/artwork/public`)
       .then(r => r.json())
-      .then(data => setTrendingArtworks(Array.isArray(data) ? data : data.artworks || []))
+      .then(data => setTrendingArtworks(data.artworks || []))
       .catch(() => {})
       .finally(() => setLoadingArt(false));
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#0c0d0f] text-white font-sans selection:bg-primary selection:text-white pb-32">
+    <div className="min-h-screen bg-[#0c0d0f] text-white font-sans selection:bg-primary selection:text-white pb-20 sm:pb-32 overflow-x-hidden">
       {/* Art Link Navbar */}
       <nav className="sticky top-0 z-[100] bg-dark/40 backdrop-blur-3xl border-b border-white/5 shadow-2xl">
-        <div className="max-w-[1400px] mx-auto flex items-center justify-between px-10 py-6">
-          <div className="flex items-center gap-16">
-            <div className="flex items-center gap-4 group cursor-pointer" onClick={() => navigate('/')}>
-              <ArtoryLogo size={56} />
+        <div className="max-w-[1400px] mx-auto flex items-center justify-between px-4 sm:px-6 lg:px-10 py-4 sm:py-6 gap-3">
+          <div className="flex items-center gap-6 lg:gap-16">
+            <div className="flex items-center gap-3 group cursor-pointer" onClick={() => navigate('/')}>
+              <ArtoryLogo size={42} />
             </div>
             
             <div className="hidden xl:flex gap-12 text-[11px] font-black uppercase tracking-[0.4em] text-gray-500">
@@ -54,7 +55,7 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="flex items-center gap-8">
+          <div className="flex items-center gap-3 sm:gap-8">
             <div className="hidden lg:flex items-center gap-5 bg-surface/30 border-2 border-white/5 rounded-2xl px-6 py-3 group focus-within:border-primary/50 transition-all duration-500 shadow-inner">
                <Search size={18} className="text-gray-600 group-focus-within:text-primary transition-colors"/>
                <input placeholder="Search artists..." className="bg-transparent border-none focus:ring-0 text-xs w-48 text-white placeholder-gray-700 font-black uppercase tracking-widest"/>
@@ -62,39 +63,39 @@ export default function Home() {
             
             <button 
               onClick={() => navigate(user ? '/feed' : '/login')}
-              className="flex items-center gap-4 pl-3 pr-6 py-2.5 rounded-[1.75rem] bg-surface/40 border-2 border-white/5 hover:border-primary/40 transition-all group shadow-2xl"
+              className="flex items-center gap-2.5 sm:gap-4 pl-2 pr-3 sm:pl-3 sm:pr-6 py-1.5 sm:py-2.5 rounded-2xl sm:rounded-[1.75rem] bg-surface/40 border-2 border-white/5 hover:border-primary/40 transition-all group shadow-2xl"
             >
-              <div className="w-11 h-11 rounded-[1.25rem] bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center text-primary group-hover:scale-110 transition-transform overflow-hidden shadow-inner border border-white/10 relative">
+              <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-[1.25rem] bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center text-primary group-hover:scale-110 transition-transform overflow-hidden shadow-inner border border-white/10 relative">
                 {user?.profileImage ? (
                   <img src={user.profileImage.startsWith('http') ? user.profileImage : `${API_BASE}${user.profileImage}`} className="w-full h-full object-cover" alt=""/>
                 ) : (
-                  <User size={22} />
+                  <User size={20} />
                 )}
                 <div className="absolute inset-0 bg-primary/20 opacity-0 group-hover:opacity-100 transition-opacity" />
               </div>
               <div className="text-left">
                 <span className="text-[11px] font-black uppercase tracking-widest text-gray-300 group-hover:text-white transition-colors block">
-                  {user ? user.username : 'Start'}
+                  {user ? user.username : 'Sign In'}
                 </span>
-                <span className="text-[9px] font-black text-primary uppercase tracking-[0.2em]">{user ? 'Artist Member' : 'Guest Access'}</span>
+                <span className="hidden sm:block text-[9px] font-black text-primary uppercase tracking-[0.2em]">{user ? 'Artist Member' : 'Guest Access'}</span>
               </div>
             </button>
           </div>
         </div>
       </nav>
 
-      <div className="max-w-[1400px] mx-auto px-10">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10">
         {/* Massive Art Hero Section */}
-        <div className="flex flex-col lg:flex-row items-center mt-32 mb-48 gap-24 relative">
+        <div className="flex flex-col lg:flex-row items-center mt-10 sm:mt-20 lg:mt-32 mb-20 sm:mb-32 lg:mb-48 gap-12 lg:gap-24 relative">
           <div className="absolute top-0 -left-20 w-[600px] h-[600px] bg-primary/10 rounded-full blur-[150px] -z-10 animate-pulse" />
           <div className="absolute bottom-0 -right-20 w-[400px] h-[400px] bg-accent/10 rounded-full blur-[120px] -z-10 animate-pulse delay-1000" />
           
-          <div className="flex-1 space-y-12 z-10 text-center lg:text-left">
-            <div className="inline-flex items-center gap-4 px-6 py-3 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-black uppercase tracking-[0.4em] animate-fade-in shadow-2xl">
-              <Zap size={16} className="animate-bounce" /> Decentralized Creative Network
+          <div className="flex-1 space-y-6 sm:space-y-12 z-10 text-center lg:text-left">
+            <div className="inline-flex items-center gap-3 sm:gap-4 px-4 sm:px-6 py-2.5 sm:py-3 rounded-full bg-primary/10 border border-primary/20 text-primary text-[9px] sm:text-[10px] font-black uppercase tracking-[0.25em] sm:tracking-[0.4em] animate-fade-in shadow-2xl">
+              <Zap size={14} className="animate-bounce" /> Decentralized Creative Network
             </div>
             
-            <h1 className="text-7xl md:text-[7.5rem] font-black leading-[0.85] tracking-tighter text-white animate-slide-up selection:bg-accent">
+            <h1 className="text-4xl sm:text-6xl md:text-[7.5rem] font-black leading-[0.9] sm:leading-[0.85] tracking-tighter text-white animate-slide-up selection:bg-accent">
               Start Your <br/>
               <span className="text-primary italic relative">
                  Art
@@ -103,47 +104,47 @@ export default function Home() {
               With the <span className="text-accent underline decoration-primary/30">Future</span>.
             </h1>
             
-            <p className="text-gray-400 max-w-xl text-xl leading-relaxed font-medium mx-auto lg:mx-0 animate-slide-up opacity-80" style={{ animationDelay: '100ms' }}>
+            <p className="text-gray-400 max-w-xl text-base sm:text-xl leading-relaxed font-medium mx-auto lg:mx-0 animate-slide-up opacity-80" style={{ animationDelay: '100ms' }}>
               Artory helps artists share work, learn with AI, join contests, and meet other artists.
             </p>
             
-            <div className="flex flex-wrap gap-6 justify-center lg:justify-start pt-6 animate-slide-up" style={{ animationDelay: '200ms' }}>
+            <div className="flex flex-col sm:flex-row flex-wrap gap-4 sm:gap-6 justify-center lg:justify-start pt-4 sm:pt-6 animate-slide-up" style={{ animationDelay: '200ms' }}>
               <button 
                 onClick={() => navigate('/explore')} 
-                className="bg-gradient-to-r from-primary to-accent text-white font-black px-14 py-6 rounded-[2rem] shadow-[0_20px_40px_rgba(124,58,237,0.4)] hover:shadow-primary/60 hover:-translate-y-2 transition-all active:scale-95 text-xs uppercase tracking-[0.4em] flex items-center gap-4 group/btn"
+                className="w-full sm:w-auto justify-center bg-gradient-to-r from-primary to-accent text-white font-black px-8 sm:px-14 py-4 sm:py-6 rounded-2xl sm:rounded-[2rem] shadow-[0_20px_40px_rgba(124,58,237,0.4)] hover:shadow-primary/60 sm:hover:-translate-y-2 transition-all active:scale-95 text-xs uppercase tracking-[0.3em] sm:tracking-[0.4em] flex items-center gap-4 group/btn"
               >
                 Start Exploring <ArrowRight size={20} className="group-hover/btn:translate-x-2 transition-transform" />
               </button>
               <button 
                 onClick={() => navigate('/register')} 
-                className="bg-surface/40 backdrop-blur-3xl border-2 border-white/5 text-white hover:bg-surface/60 font-black px-14 py-6 rounded-[2rem] transition-all active:scale-95 text-xs uppercase tracking-[0.4em] hover:border-primary/40 flex items-center gap-4"
+                className="w-full sm:w-auto justify-center bg-surface/40 backdrop-blur-3xl border-2 border-white/5 text-white hover:bg-surface/60 font-black px-8 sm:px-14 py-4 sm:py-6 rounded-2xl sm:rounded-[2rem] transition-all active:scale-95 text-xs uppercase tracking-[0.3em] sm:tracking-[0.4em] hover:border-primary/40 flex items-center gap-4"
               >
                 Join Group <Users size={20} />
               </button>
             </div>
             
-            <div className="flex items-center justify-center lg:justify-start gap-12 pt-12">
-               <div className="flex -space-x-4">
+            <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-6 sm:gap-12 pt-6 sm:pt-12">
+               <div className="flex -space-x-3 sm:-space-x-4">
                   {[...Array(5)].map((_, i) => (
-                    <div key={i} className="w-14 h-14 rounded-2xl border-4 border-[#0c0d0f] bg-surface flex items-center justify-center shadow-2xl overflow-hidden">
+                    <div key={i} className="w-11 h-11 sm:w-14 sm:h-14 rounded-2xl border-4 border-[#0c0d0f] bg-surface flex items-center justify-center shadow-2xl overflow-hidden">
                        <img src={`https://api.dicebear.com/7.x/avataaars/svg?seed=creator${i}`} alt="" className="w-full h-full object-cover"/>
                     </div>
                   ))}
-                  <div className="w-14 h-14 rounded-2xl border-4 border-[#0c0d0f] bg-primary flex items-center justify-center text-xs font-black shadow-2xl">
+                  <div className="w-11 h-11 sm:w-14 sm:h-14 rounded-2xl border-4 border-[#0c0d0f] bg-primary flex items-center justify-center text-[10px] sm:text-xs font-black shadow-2xl">
                      +50K
                   </div>
                </div>
                <div className="space-y-1">
-                  <p className="text-xs font-black text-white uppercase tracking-widest">Global Drawnization Active</p>
+                  <p className="text-xs font-black text-white uppercase tracking-widest">Global Art Community Active</p>
                   <p className="text-[10px] font-black text-gray-500 uppercase tracking-widest">52,481 artists here</p>
                </div>
             </div>
           </div>
           
-          <div className="flex-1 relative h-[600px] lg:h-[800px] w-full flex justify-center items-center group animate-fade-in" style={{ animationDelay: '300ms' }}>
-            <div className="absolute inset-0 rounded-[4rem] overflow-hidden shadow-[0_80px_160px_-40px_rgba(0,0,0,0.9)] border-2 border-white/10 p-6 bg-surface/5 backdrop-blur-3xl rotate-3 group-hover:rotate-0 transition-all duration-[1.5s] relative">
+          <div className="flex-1 relative h-[360px] sm:h-[520px] lg:h-[800px] w-full flex justify-center items-center group animate-fade-in" style={{ animationDelay: '300ms' }}>
+            <div className="w-full h-full rounded-3xl sm:rounded-[4rem] overflow-hidden shadow-[0_80px_160px_-40px_rgba(0,0,0,0.9)] border-2 border-white/10 p-3 sm:p-6 bg-surface/5 backdrop-blur-3xl sm:rotate-3 sm:group-hover:rotate-0 transition-all duration-[1.5s] relative">
               <div className="absolute inset-0 bg-primary/5 opacity-40 animate-pulse" />
-              <div className="w-full h-full rounded-[3rem] overflow-hidden relative border border-white/5">
+              <div className="w-full h-full rounded-2xl sm:rounded-[3rem] overflow-hidden relative border border-white/5">
                 <img 
                   src="https://images.unsplash.com/photo-1543857778-c4a1a3e0b2eb?auto=format&fit=crop&q=80&w=1200" 
                   alt="Inspiring Art" 
@@ -152,44 +153,44 @@ export default function Home() {
                 <div className="absolute inset-0 bg-gradient-to-t from-[#0c0d0f] via-transparent to-transparent opacity-80"></div>
                 
                 {/* UI Elements */}
-                <div className="absolute top-12 left-12 p-8 rounded-[2.5rem] bg-black/60 backdrop-blur-3xl border border-white/10 shadow-2xl animate-float group-hover:bg-primary/20 transition-all duration-700">
-                   <div className="flex items-center gap-6">
-                      <div className="w-16 h-16 rounded-[1.5rem] bg-primary/20 flex items-center justify-center text-primary shadow-inner border border-primary/20">
-                         <TrendingUp size={32}/>
+                <div className="absolute top-4 left-4 sm:top-12 sm:left-12 p-3 sm:p-8 rounded-2xl sm:rounded-[2.5rem] bg-black/60 backdrop-blur-3xl border border-white/10 shadow-2xl animate-float group-hover:bg-primary/20 transition-all duration-700">
+                   <div className="flex items-center gap-3 sm:gap-6">
+                      <div className="w-10 h-10 sm:w-16 sm:h-16 rounded-xl sm:rounded-[1.5rem] bg-primary/20 flex items-center justify-center text-primary shadow-inner border border-primary/20">
+                         <TrendingUp size={20}/>
                       </div>
-                      <div className="space-y-1">
-                         <p className="text-[10px] font-black text-primary uppercase tracking-[0.4em]">Trending</p>
-                         <p className="text-xl font-black text-white tracking-tight">Digital Art</p>
+                      <div className="space-y-0.5 sm:space-y-1">
+                         <p className="text-[8px] sm:text-[10px] font-black text-primary uppercase tracking-[0.25em] sm:tracking-[0.4em]">Trending</p>
+                         <p className="text-sm sm:text-xl font-black text-white tracking-tight">Digital Art</p>
                       </div>
                    </div>
                 </div>
 
-                <div className="absolute bottom-12 right-12 p-8 rounded-[2.5rem] bg-primary/90 backdrop-blur-3xl text-white shadow-[0_30px_60px_rgba(124,58,237,0.4)] animate-float border border-white/20" style={{ animationDelay: '1.5s' }}>
-                   <div className="flex items-center gap-6">
-                      <div className="w-16 h-16 rounded-[1.5rem] bg-white/20 flex items-center justify-center shadow-inner">
-                         <Trophy size={32}/>
+                <div className="absolute bottom-4 right-4 sm:bottom-12 sm:right-12 p-3 sm:p-8 rounded-2xl sm:rounded-[2.5rem] bg-primary/90 backdrop-blur-3xl text-white shadow-[0_30px_60px_rgba(124,58,237,0.4)] animate-float border border-white/20" style={{ animationDelay: '1.5s' }}>
+                   <div className="flex items-center gap-3 sm:gap-6">
+                      <div className="w-10 h-10 sm:w-16 sm:h-16 rounded-xl sm:rounded-[1.5rem] bg-white/20 flex items-center justify-center shadow-inner">
+                         <Trophy size={20}/>
                       </div>
-                      <div className="space-y-1">
-                        <p className="text-[10px] font-black text-white/80 uppercase tracking-[0.4em]">Active Competition</p>
-                        <p className="text-xl font-black tracking-tight">$12,500 Credits</p>
+                      <div className="space-y-0.5 sm:space-y-1">
+                        <p className="text-[8px] sm:text-[10px] font-black text-white/80 uppercase tracking-[0.25em] sm:tracking-[0.4em]">Active Competition</p>
+                        <p className="text-sm sm:text-xl font-black tracking-tight">$12,500 Credits</p>
                       </div>
                    </div>
                 </div>
                 
                 {/* Interactive UI corners */}
-                <div className="absolute top-6 right-6 w-12 h-12 border-t-2 border-r-2 border-white/20 rounded-tr-3xl" />
-                <div className="absolute bottom-6 left-6 w-12 h-12 border-b-2 border-l-2 border-white/20 rounded-bl-3xl" />
+                <div className="hidden sm:block absolute top-6 right-6 w-12 h-12 border-t-2 border-r-2 border-white/20 rounded-tr-3xl" />
+                <div className="hidden sm:block absolute bottom-6 left-6 w-12 h-12 border-b-2 border-l-2 border-white/20 rounded-bl-3xl" />
               </div>
             </div>
             {/* Background Blur Orbs */}
-            <div className="absolute -z-20 w-[400px] h-[400px] bg-primary/20 rounded-full blur-[100px] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 group-hover:scale-125 transition-transform duration-1000" />
+            <div className="hidden sm:block absolute -z-20 w-[400px] h-[400px] bg-primary/20 rounded-full blur-[100px] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 group-hover:scale-125 transition-transform duration-1000" />
           </div>
         </div>
 
         {/* Art Hub Features */}
-        <div className="mb-48 relative">
+        <div className="mb-20 sm:mb-32 lg:mb-48 relative">
            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-8 relative z-10">
+           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 sm:gap-8 relative z-10">
             {[
               { icon: Upload, label: 'Upload Art', desc: 'Save and Share', route: '/register' },
               { icon: Bot, label: 'AI Mentor', desc: 'AI Help', route: '/ai-mentor' },
@@ -198,32 +199,32 @@ export default function Home() {
               { icon: Trophy, label: 'Competitions', desc: 'Art Contests', route: '/competitions' },
               { icon: Handshake, label: 'Work Together', desc: 'Chat Live', route: '/register' },
             ].map((item, idx) => (
-              <div key={idx} onClick={() => navigate(item.route)} className="group flex flex-col items-center text-center p-10 rounded-[3rem] bg-dark-card border border-white/5 hover:bg-surface/40 hover:border-primary/40 transition-all duration-700 cursor-pointer shadow-[0_30px_60px_-15px_rgba(0,0,0,0.6)] relative overflow-hidden">
+              <div key={idx} onClick={() => navigate(item.route)} className="group flex flex-col items-center text-center p-5 sm:p-10 rounded-3xl sm:rounded-[3rem] bg-dark-card border border-white/5 hover:bg-surface/40 hover:border-primary/40 transition-all duration-700 cursor-pointer shadow-[0_30px_60px_-15px_rgba(0,0,0,0.6)] relative overflow-hidden">
                 <div className="absolute inset-0 bg-primary/5 opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
-                <div className="w-20 h-20 rounded-[1.5rem] bg-surface/60 border border-white/5 flex items-center justify-center mb-8 group-hover:scale-110 group-hover:rotate-12 transition-all duration-700 shadow-2xl group-hover:shadow-primary/20 relative z-10">
-                  <item.icon size={36} className="text-primary group-hover:text-accent transition-colors duration-700" />
+                <div className="w-14 h-14 sm:w-20 sm:h-20 rounded-2xl sm:rounded-[1.5rem] bg-surface/60 border border-white/5 flex items-center justify-center mb-4 sm:mb-8 group-hover:scale-110 group-hover:rotate-12 transition-all duration-700 shadow-2xl group-hover:shadow-primary/20 relative z-10">
+                  <item.icon size={28} className="text-primary group-hover:text-accent transition-colors duration-700" />
                 </div>
-                <h4 className="text-[12px] font-black text-white uppercase tracking-[0.3em] mb-3 relative z-10">{item.label}</h4>
-                <p className="text-[9px] text-gray-500 font-bold uppercase tracking-[0.2em] leading-relaxed relative z-10">{item.desc}</p>
+                <h4 className="text-[11px] sm:text-[12px] font-black text-white uppercase tracking-[0.2em] sm:tracking-[0.3em] mb-1.5 sm:mb-3 relative z-10">{item.label}</h4>
+                <p className="text-[9px] text-gray-500 font-bold uppercase tracking-[0.15em] sm:tracking-[0.2em] leading-relaxed relative z-10">{item.desc}</p>
               </div>
             ))}
           </div>
         </div>
 
         {/* Artwork Gallery */}
-        <div className="mb-48">
-          <div className="flex flex-col md:flex-row justify-between items-end mb-16 px-6 gap-8">
-            <div className="space-y-4">
+        <div className="mb-20 sm:mb-32 lg:mb-48">
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-10 sm:mb-16 px-2 sm:px-6 gap-6 sm:gap-8">
+            <div className="space-y-3 sm:space-y-4">
                <div className="flex items-center gap-3">
                   <div className="w-12 h-1 bg-primary rounded-full" />
-                  <p className="text-[10px] font-black text-primary uppercase tracking-[0.4em] italic">Picked Messages</p>
+                  <p className="text-[10px] font-black text-primary uppercase tracking-[0.4em] italic">Picked Works</p>
                </div>
-               <h2 className="text-5xl font-black text-white tracking-tighter flex items-center gap-6">
+               <h2 className="text-3xl sm:text-5xl font-black text-white tracking-tighter flex items-center gap-6">
                   Art <span className="text-primary italic">Gallery</span>
                </h2>
-               <p className="text-gray-500 font-medium text-lg">Handpicked art from our community.</p>
+               <p className="text-gray-500 font-medium text-base sm:text-lg">Handpicked art from our community.</p>
             </div>
-            <button onClick={() => navigate('/explore')} className="h-16 px-10 rounded-2xl bg-primary/10 border-2 border-primary/20 text-primary font-black text-[11px] uppercase tracking-[0.3em] hover:bg-primary hover:text-white transition-all duration-500 flex items-center gap-4 group/btn shadow-2xl active:scale-95">
+            <button onClick={() => navigate('/explore')} className="h-12 sm:h-16 px-6 sm:px-10 rounded-2xl bg-primary/10 border-2 border-primary/20 text-primary font-black text-[11px] uppercase tracking-[0.25em] sm:tracking-[0.3em] hover:bg-primary hover:text-white transition-all duration-500 flex items-center gap-4 group/btn shadow-2xl active:scale-95">
               Enter The Void <ArrowRight size={20} className="group-hover/btn:translate-x-2 transition-transform" />
             </button>
           </div>
@@ -268,10 +269,10 @@ export default function Home() {
                     </div>
                     <div className="flex flex-col items-center text-center px-4 space-y-2">
                       <h3 className="font-black text-lg text-white truncate w-full tracking-tighter group-hover/card:text-primary transition-colors duration-500">{art.title}</h3>
-                      <p className="text-[10px] text-gray-500 font-black uppercase tracking-[0.2em]">artist: <span className="text-white">{typeof art.artist === 'object' ? art.artist?.username : art.artist || 'Unknown Artist'}</span></p>
-                      <div className="flex items-center gap-6 mt-4 pt-4 border-t border-white/5 w-full justify-center opacity-40 group-hover/card:opacity-100 transition-opacity duration-700">
+                      <p className="text-[10px] text-gray-500 font-black uppercase tracking-[0.2em]">artist: <span className="text-white">{art.artist?.username || 'Unknown Artist'}</span></p>
+                      <div className="flex items-center gap-6 mt-4 pt-4 border-t border-white/5 w-full justify-center opacity-100 sm:opacity-60 sm:group-hover/card:opacity-100 transition-opacity duration-700">
                          <div className="flex items-center gap-2 text-[10px] text-primary font-black">
-                            <Heart size={14} fill="currentColor" className="animate-pulse" /> {art.likes?.length || 0}
+                            <Heart size={14} fill="currentColor" className="animate-pulse" /> {getUniqueLikeCount(art)}
                          </div>
                          <div className="flex items-center gap-2 text-[10px] text-gray-500 font-black">
                             <MessageCircle size={14}/> {art.comments?.length || 0}
@@ -286,34 +287,34 @@ export default function Home() {
         </div>
 
         {/* Global Categories Section */}
-        <div className="mb-48 relative overflow-hidden rounded-[5rem] bg-dark-card border border-white/5 p-20 shadow-2xl group/categories">
+        <div className="mb-20 sm:mb-32 lg:mb-48 relative overflow-hidden rounded-3xl sm:rounded-[5rem] bg-dark-card border border-white/5 p-6 sm:p-12 lg:p-20 shadow-2xl group/categories">
           <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-primary/5 via-transparent to-accent/5 opacity-40" />
           <div className="absolute -top-32 -left-32 w-96 h-96 bg-primary/10 rounded-full blur-[120px] pointer-events-none" />
           
-          <div className="flex flex-col items-center text-center mb-24 relative z-10">
-             <div className="flex items-center gap-4 mb-6">
-                <div className="w-12 h-px bg-primary" />
-                <span className="text-[11px] font-black text-primary uppercase tracking-[0.5em]">Art Categories</span>
-                <div className="w-12 h-px bg-primary" />
+          <div className="flex flex-col items-center text-center mb-12 sm:mb-24 relative z-10">
+             <div className="flex items-center gap-4 mb-4 sm:mb-6">
+                <div className="w-8 sm:w-12 h-px bg-primary" />
+                <span className="text-[11px] font-black text-primary uppercase tracking-[0.35em] sm:tracking-[0.5em]">Art Categories</span>
+                <div className="w-8 sm:w-12 h-px bg-primary" />
              </div>
-             <h2 className="text-5xl font-black text-white tracking-tighter leading-tight mb-6">Explore Art <span className="text-primary italic">Categories</span></h2>
-             <p className="text-gray-500 text-lg font-medium max-w-2xl">Find art by style and topic.</p>
+             <h2 className="text-3xl sm:text-5xl font-black text-white tracking-tighter leading-tight mb-4 sm:mb-6">Explore Art <span className="text-primary italic">Categories</span></h2>
+             <p className="text-gray-500 text-base sm:text-lg font-medium max-w-2xl">Find art by style and topic.</p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 relative z-10">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5 sm:gap-10 relative z-10">
             {categories.map((cat, idx) => {
               const Icon = cat.icon;
               return (
                 <div 
                   key={idx} 
                   onClick={() => navigate('/explore')} 
-                  className="bg-[#0c0d0f] border-2 border-white/5 p-12 rounded-[3.5rem] hover:border-primary/50 hover:-translate-y-3 transition-all duration-700 cursor-pointer group/cat flex flex-col items-center text-center shadow-2xl relative overflow-hidden"
+                  className="bg-[#0c0d0f] border-2 border-white/5 p-8 sm:p-12 rounded-3xl sm:rounded-[3.5rem] hover:border-primary/50 hover:-translate-y-3 transition-all duration-700 cursor-pointer group/cat flex flex-col items-center text-center shadow-2xl relative overflow-hidden"
                 >
                   <div className="absolute inset-0 bg-primary/5 opacity-0 group-hover/cat:opacity-100 transition-opacity duration-700" />
-                  <div className={`w-20 h-20 rounded-[1.75rem] bg-gradient-to-br ${cat.bg} flex items-center justify-center mb-8 group-hover/cat:scale-110 group-hover/cat:rotate-6 transition-all duration-700 shadow-2xl border border-white/10`}>
-                    <Icon size={36} className={cat.color} />
+                  <div className={`w-16 h-16 sm:w-20 sm:h-20 rounded-2xl sm:rounded-[1.75rem] bg-gradient-to-br ${cat.bg} flex items-center justify-center mb-6 sm:mb-8 group-hover/cat:scale-110 group-hover/cat:rotate-6 transition-all duration-700 shadow-2xl border border-white/10`}>
+                    <Icon size={32} className={cat.color} />
                   </div>
-                  <h3 className="font-black text-xl text-white mb-3 group-hover/cat:text-primary transition-colors tracking-tighter leading-none">{cat.name}</h3>
+                  <h3 className="font-black text-lg sm:text-xl text-white mb-2 sm:mb-3 group-hover/cat:text-primary transition-colors tracking-tighter leading-none">{cat.name}</h3>
                   <p className="text-[10px] font-black text-gray-500 uppercase tracking-widest">{cat.count}</p>
                 </div>
               )
@@ -322,54 +323,54 @@ export default function Home() {
         </div>
 
         {/* Cinematic Final CTA */}
-        <div className="bg-gradient-to-br from-primary via-primary to-accent rounded-[5rem] p-24 md:p-32 text-center relative overflow-hidden shadow-[0_60px_120px_-30px_rgba(124,58,237,0.5)] group/cta selection:bg-white selection:text-primary">
+        <div className="bg-gradient-to-br from-primary via-primary to-accent rounded-3xl sm:rounded-[5rem] p-8 sm:p-16 md:p-32 text-center relative overflow-hidden shadow-[0_60px_120px_-30px_rgba(124,58,237,0.5)] group/cta selection:bg-white selection:text-primary">
            <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-white/10 rounded-full -mr-20 -mt-20 blur-[120px] animate-pulse" />
            <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-black/20 rounded-full -ml-20 -mb-20 blur-[100px] animate-pulse delay-1000" />
            
-           <div className="relative z-10 space-y-12">
-              <div className="flex flex-col items-center gap-6">
-                 <div className="w-20 h-20 rounded-[2rem] bg-white/20 backdrop-blur-2xl flex items-center justify-center border border-white/30 shadow-2xl">
-                    <Fingerprint size={48} className="text-white" />
+           <div className="relative z-10 space-y-8 sm:space-y-12">
+              <div className="flex flex-col items-center gap-4 sm:gap-6">
+                 <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl sm:rounded-[2rem] bg-white/20 backdrop-blur-2xl flex items-center justify-center border border-white/30 shadow-2xl">
+                    <Fingerprint size={36} className="text-white" />
                  </div>
-                 <h2 className="text-6xl md:text-8xl font-black text-white tracking-tighter leading-[0.9] mb-4">
+                 <h2 className="text-4xl sm:text-6xl md:text-8xl font-black text-white tracking-tighter leading-[0.95] sm:leading-[0.9] mb-2 sm:mb-4">
                     Start Your <br/> <span className="italic text-black/20">Journey</span> Today.
                  </h2>
               </div>
-              <p className="text-white/80 font-black max-w-2xl mx-auto text-xl uppercase tracking-widest leading-relaxed">
+              <p className="text-white/80 font-black max-w-2xl mx-auto text-sm sm:text-xl uppercase tracking-widest leading-relaxed">
                  Join the art community and share your work.
               </p>
-              <div className="flex flex-col sm:flex-row gap-8 justify-center pt-8">
-                 <button onClick={() => navigate('/register')} className="h-24 px-16 bg-white text-primary font-black rounded-[2rem] text-[13px] uppercase tracking-[0.5em] shadow-[0_20px_40px_rgba(0,0,0,0.3)] hover:scale-105 active:scale-95 transition-all duration-500 flex items-center gap-4">
-                    Create Account <Zap size={24} className="fill-primary" />
+              <div className="flex flex-col sm:flex-row gap-4 sm:gap-8 justify-center pt-4 sm:pt-8">
+                 <button onClick={() => navigate('/register')} className="h-14 sm:h-24 px-8 sm:px-16 bg-white text-primary font-black rounded-2xl sm:rounded-[2rem] text-xs sm:text-[13px] uppercase tracking-[0.25em] sm:tracking-[0.5em] shadow-[0_20px_40px_rgba(0,0,0,0.3)] hover:scale-105 active:scale-95 transition-all duration-500 flex items-center justify-center gap-4">
+                    Create Account <Zap size={20} className="fill-primary" />
                  </button>
-                 <button onClick={() => navigate('/explore')} className="h-24 px-16 bg-black/20 backdrop-blur-3xl text-white border-2 border-white/20 font-black rounded-[2rem] text-[13px] uppercase tracking-[0.5em] hover:bg-black/40 hover:border-white/40 transition-all duration-500 flex items-center gap-4">
-                    Art Gallery <Command size={24} />
+                 <button onClick={() => navigate('/explore')} className="h-14 sm:h-24 px-8 sm:px-16 bg-black/20 backdrop-blur-3xl text-white border-2 border-white/20 font-black rounded-2xl sm:rounded-[2rem] text-xs sm:text-[13px] uppercase tracking-[0.25em] sm:tracking-[0.5em] hover:bg-black/40 hover:border-white/40 transition-all duration-500 flex items-center justify-center gap-4">
+                    Art Gallery <Command size={20} />
                  </button>
               </div>
            </div>
            
            {/* Visual Flourish */}
-           <div className="absolute top-1/2 left-10 w-px h-64 bg-gradient-to-b from-transparent via-white/40 to-transparent" />
-           <div className="absolute top-1/2 right-10 w-px h-64 bg-gradient-to-b from-transparent via-white/40 to-transparent" />
+           <div className="hidden sm:block absolute top-1/2 left-10 w-px h-64 bg-gradient-to-b from-transparent via-white/40 to-transparent" />
+           <div className="hidden sm:block absolute top-1/2 right-10 w-px h-64 bg-gradient-to-b from-transparent via-white/40 to-transparent" />
         </div>
       </div>
 
       {/* Minimalist Art Footer */}
-      <footer className="mt-64 border-t border-white/5 py-32 bg-dark-card/20 relative">
+      <footer className="mt-24 sm:mt-48 lg:mt-64 border-t border-white/5 py-16 sm:py-32 bg-dark-card/20 relative">
          <div className="absolute inset-0 bg-primary/5 opacity-20 pointer-events-none" />
-         <div className="max-w-[1400px] mx-auto px-10 flex flex-col lg:flex-row justify-between items-start gap-24 relative z-10">
-            <div className="space-y-8 max-w-md">
+         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10 flex flex-col lg:flex-row justify-between items-start gap-12 lg:gap-24 relative z-10">
+            <div className="space-y-6 sm:space-y-8 max-w-md">
               <div className="flex items-center gap-4 group cursor-pointer" onClick={() => navigate('/')}>
-                <ArtoryLogo size={58} />
+                <ArtoryLogo size={48} />
               </div>
-              <p className="text-gray-500 font-medium text-lg leading-relaxed">A simple place for artists to learn, share work, and grow.</p>
-              <div className="flex gap-6">
+              <p className="text-gray-500 font-medium text-base sm:text-lg leading-relaxed">A simple place for artists to learn, share work, and grow.</p>
+              <div className="flex gap-4 sm:gap-6">
                  {/* Social Placeholder Orbs */}
-                 {[...Array(4)].map((_, i) => <div key={i} className="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 hover:border-primary/40 hover:text-primary transition-all flex items-center justify-center cursor-pointer"><Globe size={20}/></div>)}
+                 {[...Array(4)].map((_, i) => <div key={i} className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-white/5 border border-white/10 hover:border-primary/40 hover:text-primary transition-all flex items-center justify-center cursor-pointer"><Globe size={20}/></div>)}
               </div>
             </div>
             
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-24">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-10 sm:gap-16 lg:gap-24 w-full lg:w-auto">
                <div className="space-y-8">
                   <h4 className="text-[10px] font-black text-white uppercase tracking-[0.5em] mb-4">Ecosystem</h4>
                   <div className="flex flex-col gap-5 text-[11px] font-black text-gray-500 uppercase tracking-widest">

@@ -2,19 +2,21 @@ import { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 import toast from 'react-hot-toast';
-import { Camera, Edit3, Save, UserPlus, UserCheck, BadgeCheck, MessageCircle, MoreVertical, MapPin, Link as LinkIcon, Calendar, Image as ImageIcon, Star, Folder, Shield, Zap, Sparkles, ArrowRight, Check, X, Target, Palette, Clock, Upload, Trophy } from 'lucide-react';
+import { Camera, Edit3, Save, UserPlus, UserCheck, BadgeCheck, MessageCircle, MoreVertical, MapPin, Link as LinkIcon, Calendar, Image as ImageIcon, Star, Heart, Folder, Shield, Zap, Sparkles, ArrowRight, Check, X, Target, Palette, Clock, Upload, Trophy } from 'lucide-react';
 import { useParams, useNavigate } from 'react-router-dom';
 import ImageViewerModal from '../components/ImageViewerModal';
 import ReportButton from '../components/ReportButton';
 import ArtistReviewSection from '../components/ArtistReviewSection';
+import { useLikes } from '../context/LikeContext';
 
-const API_BASE = import.meta.env.VITE_API_URL?.replace('/api','') || 'http://localhost:8080';
+const API_BASE = import.meta.env.VITE_API_URL?.replace('/api','') || 'http://localhost:5000';
 
 export default function Profile() {
   const { user, updateUser } = useAuth();
+  const { getLikeState, syncItems, toggleLike } = useLikes();
   const { id } = useParams();
   const navigate = useNavigate();
-  const isOwnProfile = !id || id === user?._id;
+  const isOwnProfile = !id || id === user?._id?.toString();
 
   const [profile, setProfile] = useState(null);
   const [artworks, setArtworks] = useState([]);
@@ -71,27 +73,22 @@ export default function Profile() {
     const fetchProfile = async () => {
       try {
         const targetId = id || user?._id;
-        if (!targetId && !isOwnProfile) {
-          setProfile({});
-          return;
-        }
+        if (!targetId) return;
         const res = isOwnProfile ? await api.get('/auth/me') : await api.get(`/auth/user/${targetId}`);
-        const data = res.data;
-        setProfile(data);
-        setArtworks(data.artworks || []);
+        setProfile(res.data);
+        const arts = res.data.artworks || [];
+        setArtworks(arts);
+        syncItems(arts, 'artwork');
         if (isOwnProfile) {
-          setForm({ username: data.username || '', bio: data.bio || '', skills: (data.skills || []).join(', ') });
+          setForm({ username: res.data.username, bio: res.data.bio || '', skills: (res.data.skills || []).join(', ') });
         } else {
-          setIsFollowing(data.followers?.some(f => (f._id || f) === user?._id));
+          setIsFollowing(res.data.followers?.some(f => (f?._id || f)?.toString() === user?._id?.toString()));
         }
-      } catch (err) {
-        console.warn('Profile fetch failed:', err?.response?.status);
-        // Set empty profile so we don't stay stuck in loading
-        setProfile({ username: user?.username || 'Unknown', bio: '', skills: [], artworks: [] });
+      } catch {
+        toast.error('Could not load identity check');
       }
     };
-    if (user || id) fetchProfile();
-    else setProfile({ username: 'Guest', bio: '', skills: [], artworks: [] });
+    fetchProfile();
   }, [id, user, isOwnProfile]);
 
   useEffect(() => {
@@ -164,9 +161,9 @@ export default function Profile() {
   const imgSrc = profile.profileImage ? (profile.profileImage.startsWith('http') ? profile.profileImage : `${API_BASE}${profile.profileImage}`) : null;
 
   return (
-    <div className="max-w-7xl mx-auto animate-fade-in pb-20 px-4 md:px-0 selection:bg-primary selection:text-white">
+    <div className="max-w-7xl mx-auto animate-fade-in pb-16 sm:pb-20 selection:bg-primary selection:text-white">
       {/* Dynamic Profile Hero Header */}
-      <div className="relative h-[400px] md:h-[500px] rounded-[3.5rem] overflow-hidden mb-32 group shadow-2xl">
+      <div className="relative min-h-[320px] md:min-h-[440px] rounded-3xl sm:rounded-[3.5rem] overflow-hidden mb-10 sm:mb-20 group shadow-2xl flex flex-col justify-between">
         <div className="absolute inset-0 bg-dark">
            <img 
             src="https://images.unsplash.com/photo-1541701494587-cb58502866ab?auto=format&fit=crop&q=80&w=2000" 
@@ -174,81 +171,87 @@ export default function Profile() {
             alt="cover" 
            />
         </div>
-        <div className="absolute inset-0 bg-gradient-to-t from-dark via-dark/40 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-dark via-dark/50 to-transparent" />
         <div className="absolute inset-0 bg-gradient-to-br from-primary/20 via-transparent to-accent/20" />
         
-        {/* Animated UI Overlay */}
-        <div className="absolute top-10 left-10 right-10 flex justify-between items-start pointer-events-none">
-           <div className="flex items-center gap-4 px-6 py-3 rounded-2xl bg-dark/40 backdrop-blur-3xl border border-white/5">
+        {/* Top UI Bar */}
+        <div className="relative z-20 p-4 sm:p-8 lg:p-10 flex flex-wrap justify-between items-center gap-2 pointer-events-none">
+           <div className="flex items-center gap-3 px-4 py-2 sm:px-6 sm:py-3 rounded-2xl bg-dark/50 backdrop-blur-3xl border border-white/5">
               <div className="w-2 h-2 rounded-full bg-primary animate-ping" />
-              <p className="text-[10px] font-black text-white uppercase tracking-[0.3em]">Network Active</p>
+              <p className="text-[9px] sm:text-[10px] font-black text-white uppercase tracking-[0.2em] sm:tracking-[0.3em]">Network Active</p>
            </div>
-           <div className="px-6 py-3 rounded-2xl bg-dark/40 backdrop-blur-3xl border border-white/5">
-              <p className="text-[10px] font-black text-primary uppercase tracking-[0.3em]">Artist Gallery #{profile._id?.slice(-8).toUpperCase()}</p>
+           <div className="px-4 py-2 sm:px-6 sm:py-3 rounded-2xl bg-dark/50 backdrop-blur-3xl border border-white/5">
+              <p className="text-[9px] sm:text-[10px] font-black text-primary uppercase tracking-[0.2em] sm:tracking-[0.3em]">Gallery #{profile._id?.slice(-8).toUpperCase()}</p>
            </div>
         </div>
 
         {/* Profile Identity Console */}
-        <div className="absolute inset-0 px-12 flex flex-col lg:flex-row items-center justify-between gap-10">
-           <div className="flex flex-col lg:flex-row items-end gap-10 w-full lg:w-auto">
-             <div className="relative group/avatar">
-               <div className="w-48 h-48 md:w-64 md:h-64 rounded-[3.5rem] border-[12px] border-dark bg-surface shadow-[0_40px_80px_-20px_rgba(0,0,0,0.8)] overflow-hidden flex items-center justify-center transform group-hover/avatar:-rotate-2 transition-transform duration-700 relative">
+        <div className="relative z-10 px-5 sm:px-8 lg:px-12 pb-6 sm:pb-10 pt-4 sm:pt-8 flex flex-col lg:flex-row items-center lg:items-end justify-between gap-6 sm:gap-10">
+           <div className="flex flex-col lg:flex-row items-center lg:items-end gap-5 sm:gap-8 w-full lg:w-auto">
+             <div className="relative group/avatar shrink-0">
+               <div className="w-32 h-32 sm:w-44 sm:h-44 md:w-56 md:h-56 rounded-3xl sm:rounded-[3.5rem] border-[6px] sm:border-[12px] border-dark bg-surface shadow-[0_40px_80px_-20px_rgba(0,0,0,0.8)] overflow-hidden flex items-center justify-center transform group-hover/avatar:-rotate-2 transition-transform duration-700 relative">
                  {imgSrc ? (
                    <img src={imgSrc} className="w-full h-full object-cover group-hover/avatar:scale-110 transition-transform duration-1000" alt="" />
                  ) : (
-                   <div className="w-full h-full flex items-center justify-center text-7xl font-black text-primary bg-gradient-to-br from-primary/10 to-accent/10">
+                   <div className="w-full h-full flex items-center justify-center text-4xl sm:text-7xl font-black text-primary bg-gradient-to-br from-primary/10 to-accent/10">
                      {profile.username?.[0]?.toUpperCase()}
                    </div>
                  )}
                  {profile.isVerified && (
-                   <div className="absolute top-4 right-4 bg-primary p-2 rounded-2xl shadow-2xl border border-white/20">
-                      <BadgeCheck size={20} className="text-white"/>
+                   <div className="absolute top-2 right-2 sm:top-4 sm:right-4 bg-primary p-1.5 sm:p-2 rounded-xl sm:rounded-2xl shadow-2xl border border-white/20">
+                      <BadgeCheck size={16} className="text-white"/>
                    </div>
                  )}
                </div>
                {isOwnProfile && (
-                 <label className="absolute inset-0 flex items-center justify-center bg-primary/40 backdrop-blur-sm rounded-[3rem] opacity-0 group-hover/avatar:opacity-100 cursor-pointer transition-all duration-500 scale-95 group-hover/avatar:scale-100">
-                   <div className="flex flex-col items-center gap-3">
-                      <Camera size={44} className="text-white" />
-                      <span className="text-[10px] font-black uppercase tracking-widest text-white">Update Bio-ID</span>
+                 <label className="absolute inset-0 flex items-center justify-center bg-primary/40 backdrop-blur-sm rounded-3xl sm:rounded-[3rem] opacity-0 group-hover/avatar:opacity-100 cursor-pointer transition-all duration-500 scale-95 group-hover/avatar:scale-100">
+                   <div className="flex flex-col items-center gap-2 sm:gap-3">
+                      <Camera size={32} className="text-white" />
+                      <span className="text-[10px] font-black uppercase tracking-widest text-white">Update Photo</span>
                    </div>
                    <input type="file" accept="image/*" onChange={handleProfileImage} className="hidden" />
                  </label>
                )}
              </div>
              
-             <div className="text-center lg:text-left space-y-4">
+             <div className="text-center lg:text-left space-y-3 min-w-0 max-w-full">
                <div className="space-y-1">
-                 <h1 className="text-5xl md:text-7xl font-black text-white tracking-tighter leading-none group-hover:text-primary transition-colors">
+                 <h1 className="text-3xl sm:text-5xl md:text-7xl font-black text-white tracking-tighter leading-none group-hover:text-primary transition-colors break-words">
                    {profile.username}
                  </h1>
-                 <p className="text-primary font-black text-lg uppercase tracking-[0.2em] opacity-80 italic">@{profile.username?.toLowerCase()}</p>
+                 <p className="text-primary font-black text-sm sm:text-lg uppercase tracking-[0.2em] opacity-80 italic">@{profile.username?.toLowerCase()}</p>
                </div>
-               <div className="flex flex-wrap items-center justify-center lg:justify-start gap-6">
-                 <div className="flex items-center gap-3 px-4 py-2 rounded-xl bg-white/5 border border-white/10">
-                    <MapPin size={16} className="text-primary"/>
-                    <span className="text-xs font-black text-gray-300 uppercase tracking-widest">Global Sector</span>
+               <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5 sm:gap-4">
+                 <div className="flex items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-white/5 border border-white/10">
+                    <MapPin size={14} className="text-primary"/>
+                    <span className="text-[10px] sm:text-xs font-black text-gray-300 uppercase tracking-widest">Global Sector</span>
                  </div>
-                 <div className="flex items-center gap-3 px-4 py-2 rounded-xl bg-white/5 border border-white/10">
-                    <Calendar size={16} className="text-primary"/>
-                    <span className="text-xs font-black text-gray-300 uppercase tracking-widest">Submitted {new Date(profile.createdAt).getFullYear()}</span>
+                 <div className="flex items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-white/5 border border-white/10">
+                    <Calendar size={14} className="text-primary"/>
+                    <span className="text-[10px] sm:text-xs font-black text-gray-300 uppercase tracking-widest">Joined {new Date(profile.createdAt).getFullYear()}</span>
                  </div>
                </div>
              </div>
            </div>
 
-           <div className="flex items-center gap-5">
+           <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-5 w-full lg:w-auto">
              {isOwnProfile ? (
-               <button onClick={() => editing ? handleSave() : setEditing(true)} className="h-16 px-12 rounded-[1.5rem] font-black text-[11px] uppercase tracking-[0.3em] bg-gradient-to-r from-primary to-accent text-white shadow-[0_20px_50px_-10px_rgba(124,58,237,0.5)] hover:shadow-primary/60 transition-all hover:-translate-y-1 active:scale-95 flex items-center gap-4">
-                 {editing ? <><Save size={20}/> Save Profile</> : <><Edit3 size={20}/> Edit Profile</>}
-               </button>
+               <div className="flex flex-wrap items-center justify-center gap-3 w-full sm:w-auto">
+                 <label className="md:hidden h-12 px-5 rounded-2xl bg-surface/60 border border-white/10 text-white text-[10px] font-black uppercase tracking-widest flex items-center gap-2 cursor-pointer">
+                   <Camera size={16} /> Photo
+                   <input type="file" accept="image/*" onChange={handleProfileImage} className="hidden" />
+                 </label>
+                 <button onClick={() => editing ? handleSave() : setEditing(true)} className="h-12 sm:h-16 px-6 sm:px-12 rounded-2xl sm:rounded-[1.5rem] font-black text-[11px] uppercase tracking-[0.2em] sm:tracking-[0.3em] bg-gradient-to-r from-primary to-accent text-white shadow-[0_20px_50px_-10px_rgba(124,58,237,0.5)] hover:shadow-primary/60 transition-all hover:-translate-y-1 active:scale-95 flex items-center gap-3 sm:gap-4">
+                   {editing ? <><Save size={18}/> Save Profile</> : <><Edit3 size={18}/> Edit Profile</>}
+                 </button>
+               </div>
              ) : (
                <>
-                 <button onClick={handleFollow} className={`h-16 px-12 rounded-[1.5rem] font-black text-[11px] uppercase tracking-[0.3em] transition-all flex items-center gap-4 shadow-2xl ${isFollowing ? 'bg-surface/60 border border-white/10 text-white hover:bg-red-500/10 hover:text-red-500 hover:border-red-500/20' : 'bg-gradient-to-r from-primary to-accent text-white hover:shadow-primary/40 hover:-translate-y-1'}`}>
-                   {isFollowing ? <><UserCheck size={20}/> Art Linked</> : <><UserPlus size={20}/> Link Identity</>}
+                 <button onClick={handleFollow} className={`h-12 sm:h-16 px-6 sm:px-12 rounded-2xl sm:rounded-[1.5rem] font-black text-[11px] uppercase tracking-[0.2em] sm:tracking-[0.3em] transition-all flex items-center gap-3 sm:gap-4 shadow-2xl ${isFollowing ? 'bg-surface/60 border border-white/10 text-white hover:bg-red-500/10 hover:text-red-500 hover:border-red-500/20' : 'bg-gradient-to-r from-primary to-accent text-white hover:shadow-primary/40 hover:-translate-y-1'}`}>
+                   {isFollowing ? <><UserCheck size={18}/> Art Linked</> : <><UserPlus size={18}/> Link Identity</>}
                  </button>
-                 <button onClick={() => navigate('/chat', { state: { openDM: profile } })} className="h-16 w-16 rounded-[1.5rem] bg-surface/40 backdrop-blur-xl border border-white/10 flex items-center justify-center hover:border-primary/50 transition-all text-gray-400 hover:text-white hover:-translate-y-1 group">
-                   <MessageCircle size={26} className="group-hover:rotate-12 transition-transform"/>
+                 <button onClick={() => navigate('/chat', { state: { openDM: profile } })} className="h-12 w-12 sm:h-16 sm:w-16 rounded-2xl sm:rounded-[1.5rem] bg-surface/40 backdrop-blur-xl border border-white/10 flex items-center justify-center hover:border-primary/50 transition-all text-gray-400 hover:text-white hover:-translate-y-1 group">
+                   <MessageCircle size={22} className="group-hover:rotate-12 transition-transform"/>
                  </button>
                </>
              )}
@@ -256,11 +259,11 @@ export default function Profile() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 mt-12">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-12 mt-6 sm:mt-12">
         {/* Global Intelligence Sidebar */}
-        <div className="lg:col-span-4 space-y-10">
+        <div className="lg:col-span-4 space-y-6 sm:space-y-10">
            {/* Biometric Stats Console */}
-           <div className="bg-dark-card border border-white/5 rounded-[3rem] p-10 flex justify-around items-center shadow-2xl relative overflow-hidden group">
+           <div className="bg-dark-card border border-white/5 rounded-3xl sm:rounded-[3rem] p-6 sm:p-10 flex justify-around items-center shadow-2xl relative overflow-hidden group">
              <div className="absolute inset-0 bg-primary/5 opacity-0 group-hover:opacity-100 transition-opacity" />
              <div className="text-center group/stat cursor-pointer relative z-10">
                <p className="text-4xl font-black text-white group-hover/stat:text-primary transition-colors tracking-tighter">{artworks.length}</p>
@@ -279,7 +282,7 @@ export default function Profile() {
            </div>
 
            {/* Artist Bio Card */}
-           <div className="bg-dark-card border border-white/5 rounded-[3.5rem] p-10 space-y-10 shadow-2xl relative overflow-hidden">
+           <div className="bg-dark-card border border-white/5 rounded-3xl sm:rounded-[3.5rem] p-6 sm:p-10 space-y-6 sm:space-y-10 shadow-2xl relative overflow-hidden">
              <div className="absolute -top-20 -right-20 w-40 h-40 bg-accent/5 rounded-full blur-[60px]" />
              
              <div className="space-y-6">
@@ -342,14 +345,14 @@ export default function Profile() {
 
         {/* Art Feed Content */}
         <div className="lg:col-span-8">
-           <div className="flex items-center gap-10 mb-12 border-b border-white/5 relative">
+           <div className="flex items-center gap-6 sm:gap-10 mb-8 sm:mb-12 border-b border-white/5 relative overflow-x-auto hide-scrollbar whitespace-nowrap">
              {[
                { id: 'artworks', icon: ImageIcon, label: 'Portfolio Matrix' },
                { id: 'reviews', icon: Star, label: 'Peer Reviews' },
                { id: 'about', icon: Sparkles, label: 'Authentication' }
              ].map(t => (
-               <button key={t.id} onClick={() => setTab(t.id)} className={`flex items-center gap-3 pb-6 text-[10px] font-black uppercase tracking-[0.3em] transition-all border-b-[4px] -mb-[4px] relative group ${tab === t.id ? 'text-white border-primary' : 'text-gray-500 border-transparent hover:text-gray-300'}`}>
-                 <t.icon size={18} className={`${tab === t.id ? 'text-primary' : ''} transition-colors`} /> 
+               <button key={t.id} onClick={() => setTab(t.id)} className={`flex items-center gap-2.5 sm:gap-3 pb-4 sm:pb-6 text-[10px] font-black uppercase tracking-[0.2em] sm:tracking-[0.3em] transition-all border-b-[4px] -mb-[1px] shrink-0 relative group ${tab === t.id ? 'text-white border-primary' : 'text-gray-500 border-transparent hover:text-gray-300'}`}>
+                 <t.icon size={16} className={`${tab === t.id ? 'text-primary' : ''} transition-colors`} /> 
                  {t.label}
                  {tab === t.id && <div className="absolute -bottom-[4px] left-0 right-0 h-4 bg-primary blur-md opacity-30" />}
                </button>
@@ -359,29 +362,38 @@ export default function Profile() {
            <div className="animate-fade-in">
              {tab === 'artworks' && (
                artworks.length === 0 ? (
-                 <div className="flex flex-col items-center justify-center py-32 bg-dark-card border border-dashed border-white/10 rounded-[4rem] group hover:border-primary/30 transition-all duration-700">
-                   <div className="w-24 h-24 bg-surface rounded-[2rem] flex items-center justify-center mb-10 shadow-inner group-hover:scale-110 transition-transform">
-                     <ImageIcon size={48} className="text-gray-700" />
+                 <div className="flex flex-col items-center justify-center py-24 sm:py-32 bg-dark-card border border-dashed border-white/10 rounded-3xl sm:rounded-[4rem] group hover:border-primary/30 transition-all duration-700">
+                   <div className="w-20 h-20 sm:w-24 sm:h-24 bg-surface rounded-[2rem] flex items-center justify-center mb-8 shadow-inner group-hover:scale-110 transition-transform">
+                     <ImageIcon size={40} className="text-gray-700" />
                    </div>
-                   <p className="text-gray-500 font-black text-[10px] uppercase tracking-[0.4em]">No gallerys documented yet.</p>
+                   <p className="text-gray-500 font-black text-[10px] uppercase tracking-[0.3em] px-4 text-center">No artworks documented yet.</p>
                  </div>
                ) : (
-                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-                   {artworks.map((a, idx) => (
-                     <div key={a._id} className="aspect-[4/5] rounded-[2.5rem] overflow-hidden group cursor-pointer relative shadow-2xl transform animate-slide-up hover:-translate-y-3 transition-all duration-700 border border-white/5 hover:border-primary/40" style={{ animationDelay: `${idx * 80}ms` }} onClick={() => setSelectedArtwork(a)}>
-                       <img src={a.imageUrl?.startsWith('http') ? a.imageUrl : `${API_BASE}${a.imageUrl}`} alt={a.title} className="w-full h-full object-cover transition-transform duration-[1.5s] group-hover:scale-125" loading="lazy" />
-                       <div className="absolute inset-0 bg-gradient-to-t from-dark/95 via-dark/20 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-500 flex flex-col justify-end p-8">
-                         <div className="space-y-4 translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
-                           <p className="text-white font-black text-xl tracking-tighter truncate leading-none">{a.title}</p>
-                           <div className="flex items-center gap-5 pt-2">
-                             <span className="flex items-center gap-2 text-[10px] font-black text-primary uppercase tracking-widest"><Star size={14} className="fill-primary"/> {a.likes?.length || 0}</span>
+                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+                   {artworks.map((a, idx) => {
+                     const { liked, count: likeCount } = getLikeState(a, 'artwork');
+                     return (
+                     <div key={a._id} className="aspect-[4/5] rounded-3xl sm:rounded-[2.5rem] overflow-hidden group cursor-pointer relative shadow-2xl transform animate-slide-up sm:hover:-translate-y-3 transition-all duration-700 border border-white/5 hover:border-primary/40" style={{ animationDelay: `${idx * 80}ms` }} onClick={() => setSelectedArtwork(a)}>
+                       <img src={a.imageUrl?.startsWith('http') ? a.imageUrl : `${API_BASE}${a.imageUrl}`} alt={a.title} className="w-full h-full object-cover transition-transform duration-[1.5s] sm:group-hover:scale-125" loading="lazy" />
+                       <div className="absolute inset-0 bg-gradient-to-t from-dark/95 via-dark/30 to-transparent opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-all duration-500 flex flex-col justify-end p-5 sm:p-8">
+                         <div className="space-y-3 sm:space-y-4 md:translate-y-4 md:group-hover:translate-y-0 transition-transform duration-500">
+                           <p className="text-white font-black text-lg sm:text-xl tracking-tighter truncate leading-none">{a.title}</p>
+                           <div className="flex items-center gap-4 pt-1">
+                             <button
+                               type="button"
+                               onClick={(e) => toggleLike(a, 'artwork', e)}
+                               className={`flex items-center gap-2 text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-lg transition-colors ${liked ? 'text-primary bg-primary/15' : 'text-gray-200 hover:text-primary bg-white/10'}`}
+                             >
+                               <Heart size={14} fill={liked ? 'currentColor' : 'none'} /> {likeCount}
+                             </button>
                              <span className="flex items-center gap-2 text-[10px] font-black text-gray-300 uppercase tracking-widest"><MessageCircle size={14}/> {a.comments?.length || 0}</span>
                            </div>
-                           <button className="w-full py-3 rounded-xl bg-white/10 backdrop-blur-md border border-white/10 text-[9px] font-black uppercase tracking-[0.2em] text-white hover:bg-primary transition-all">View Artwork</button>
+                           <button className="hidden sm:block w-full py-3 rounded-xl bg-white/10 backdrop-blur-md border border-white/10 text-[9px] font-black uppercase tracking-[0.2em] text-white hover:bg-primary transition-all">View Artwork</button>
                          </div>
                        </div>
                      </div>
-                   ))}
+                     );
+                   })}
                  </div>
                )
              )}
@@ -551,8 +563,8 @@ export default function Profile() {
 
       {/* Full-Screen Cinematic Biometric Capture Overlay */}
       {showCamera && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/85 backdrop-blur-xl animate-fade-in">
-          <div className="bg-[#0c0d0f] border-2 border-primary/30 rounded-[3rem] p-10 max-w-4xl w-full mx-4 shadow-[0_0_120px_rgba(124,58,237,0.25)] relative overflow-hidden">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/85 backdrop-blur-xl animate-fade-in p-3">
+          <div className="bg-[#0c0d0f] border-2 border-primary/30 rounded-3xl sm:rounded-[3rem] p-5 sm:p-10 max-w-4xl w-full shadow-[0_0_120px_rgba(124,58,237,0.25)] relative overflow-hidden">
             <div className="absolute top-0 right-0 w-96 h-96 bg-primary/5 rounded-full blur-[120px] pointer-events-none" />
             <div className="absolute bottom-0 left-0 w-64 h-64 bg-accent/5 rounded-full blur-[80px] pointer-events-none" />
 
