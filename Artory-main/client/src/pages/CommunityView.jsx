@@ -11,6 +11,7 @@ import {
 import ImageViewerModal from '../components/ImageViewerModal';
 import ReportButton from '../components/ReportButton';
 import CreatePostModal from '../components/CreatePostModal';
+import { useLikes } from '../context/LikeContext';
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api','') || 'http://localhost:5000';
 const mediaSrc = (path, version) => {
@@ -40,6 +41,7 @@ export default function CommunityView() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { getLikeState, syncItems, toggleLike } = useLikes();
   const socket = useSocket();
 
   const [community, setCommunity] = useState(null);
@@ -70,6 +72,7 @@ export default function CommunityView() {
       const r = await api.get(`/community/${id}`);
       if (isMounted()) {
         setCommunity(r.data);
+        syncItems(r.data.posts || [], 'artwork');
         setEditForm({ name: r.data.name, description: r.data.description, isPrivate: r.data.isPrivate });
       }
     } catch {
@@ -242,8 +245,8 @@ export default function CommunityView() {
   if (!community) return null;
 
   return (
-    <div className="max-w-7xl mx-auto animate-fade-in pb-32 px-6 lg:px-8 selection:bg-primary selection:text-white">
-      <button onClick={() => navigate('/community')} className="mb-10 flex items-center gap-3 text-gray-500 hover:text-white transition-all group/back">
+    <div className="max-w-7xl mx-auto animate-fade-in pb-24 sm:pb-32 selection:bg-primary selection:text-white">
+      <button onClick={() => navigate('/community')} className="mb-6 sm:mb-10 flex items-center gap-3 text-gray-500 hover:text-white transition-all group/back">
         <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center border border-white/5 group-hover/back:border-primary/40 group-hover/back:text-primary transition-all">
            <ArrowLeft size={20} />
         </div>
@@ -251,8 +254,8 @@ export default function CommunityView() {
       </button>
 
       {/* Cinematic Header */}
-      <div className="bg-dark-card border border-white/5 rounded-[4rem] overflow-hidden shadow-[0_60px_120px_-30px_rgba(0,0,0,0.8)] mb-12 relative group/hdr">
-        <div className="h-80 relative overflow-hidden">
+      <div className="bg-dark-card border border-white/5 rounded-3xl sm:rounded-[4rem] overflow-hidden shadow-[0_60px_120px_-30px_rgba(0,0,0,0.8)] mb-8 sm:mb-12 relative group/hdr">
+        <div className="h-48 sm:h-64 md:h-80 relative overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-t from-[#0c0d0f] via-[#0c0d0f]/40 to-transparent z-10" />
           {coverPreview || community?.coverImage ? (
             <img src={coverPreview || mediaSrc(community.coverImage, community.updatedAt)} alt="Cover" className="w-full h-full object-cover transition-transform duration-1000 group-hover/hdr:scale-105" />
@@ -261,9 +264,9 @@ export default function CommunityView() {
           )}
           
           {isAdmin && (
-            <div className="absolute top-8 right-8 z-20 flex items-center gap-4">
-              <label className="h-14 px-8 rounded-2xl bg-black/60 backdrop-blur-3xl border border-white/10 flex items-center gap-4 text-xs font-black text-white uppercase tracking-widest hover:bg-primary transition-all cursor-pointer shadow-2xl">
-                <Camera size={20} /> Change Architecture
+            <div className="absolute top-4 right-4 sm:top-8 sm:right-8 z-20 flex flex-wrap items-center gap-2 sm:gap-4">
+              <label className="h-10 sm:h-14 px-4 sm:px-8 rounded-xl sm:rounded-2xl bg-black/60 backdrop-blur-3xl border border-white/10 flex items-center gap-2 sm:gap-4 text-[10px] sm:text-xs font-black text-white uppercase tracking-widest hover:bg-primary transition-all cursor-pointer shadow-2xl">
+                <Camera size={16} /> Cover
                 <input
                   type="file"
                   className="hidden"
@@ -278,18 +281,18 @@ export default function CommunityView() {
                 />
               </label>
               {coverFile && (
-                <button onClick={handleUpdateImages} className="h-14 px-8 rounded-2xl bg-green-500 text-white font-black uppercase tracking-widest shadow-xl shadow-green-500/20 hover:scale-105 active:scale-95 transition-all">Save Changes</button>
+                <button onClick={handleUpdateImages} className="h-10 sm:h-14 px-4 sm:px-8 rounded-xl sm:rounded-2xl bg-green-500 text-white text-[10px] sm:text-xs font-black uppercase tracking-widest shadow-xl shadow-green-500/20 hover:scale-105 active:scale-95 transition-all">Save</button>
               )}
             </div>
           )}
         </div>
 
-        <div className="p-12 -mt-24 relative z-20">
-          <div className="flex flex-col lg:flex-row justify-between items-end gap-10">
-            <div className="flex-1 space-y-6">
-              <div className="flex items-center gap-4 flex-wrap">
+        <div className="p-5 sm:p-10 lg:p-12 -mt-12 sm:-mt-20 relative z-20">
+          <div className="flex flex-col lg:flex-row justify-between lg:items-end gap-6 sm:gap-10">
+            <div className="flex-1 space-y-4 sm:space-y-6">
+              <div className="flex items-center gap-3 sm:gap-4 flex-wrap">
                  <div className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
-                 <h1 className="text-5xl lg:text-6xl font-black text-white tracking-tighter leading-none">{community?.name}</h1>
+                 <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-white tracking-tighter leading-none">{community?.name}</h1>
                  {community?.isPrivate
                   ? <span className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-accent bg-accent/10 px-4 py-2 rounded-2xl backdrop-blur-3xl border border-accent/20"><Lock size={12}/> Encrypted</span>
                   : <span className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-primary bg-primary/10 px-4 py-2 rounded-2xl backdrop-blur-3xl border border-primary/20"><Globe size={12}/> Open Hub</span>
@@ -374,10 +377,10 @@ export default function CommunityView() {
       </div>
 
       {/* Art Interface Tabs */}
-      <div className="flex flex-wrap gap-10 mb-12 border-b border-white/5 px-10 relative">
+      <div className="flex gap-6 sm:gap-10 mb-8 sm:mb-12 border-b border-white/5 px-2 sm:px-10 relative overflow-x-auto hide-scrollbar whitespace-nowrap">
         {tabs.map(t => (
           <button key={t} onClick={() => setActiveTab(t)}
-            className={`pb-8 text-[11px] font-black uppercase tracking-[0.4em] transition-all relative flex items-center gap-4 group/tab ${activeTab === t ? 'text-white' : 'text-gray-600 hover:text-gray-400'}`}>
+            className={`pb-5 sm:pb-8 text-[11px] font-black uppercase tracking-[0.25em] sm:tracking-[0.4em] transition-all relative flex items-center gap-3 sm:gap-4 shrink-0 group/tab ${activeTab === t ? 'text-white' : 'text-gray-600 hover:text-gray-400'}`}>
             {t === 'feed' && <LayoutGrid size={18} className={activeTab === t ? 'text-primary' : ''}/>}
             {t === 'chat' && <MessageCircle size={18} className={activeTab === t ? 'text-primary' : ''}/>}
             {t === 'members' && <Users size={18} className={activeTab === t ? 'text-primary' : ''}/>}
@@ -402,18 +405,18 @@ export default function CommunityView() {
           <div className="space-y-12">
             {isMember ? (
               <>
-                <div className="flex justify-between items-center bg-dark-card border border-white/5 px-10 py-6 rounded-[2.5rem] shadow-2xl relative overflow-hidden group/postbar">
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-dark-card border border-white/5 px-5 sm:px-10 py-5 sm:py-6 rounded-3xl sm:rounded-[2.5rem] shadow-2xl relative overflow-hidden group/postbar">
                   <div className="absolute inset-0 bg-gradient-to-r from-primary/5 via-transparent to-accent/5 opacity-0 group-hover/postbar:opacity-100 transition-opacity duration-700" />
-                  <div className="flex items-center gap-4 relative z-10">
+                  <div className="flex items-center gap-3 sm:gap-4 relative z-10">
                     <div className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
-                    <span className="text-[10px] font-black text-gray-500 uppercase tracking-[0.4em]">Post Station</span>
+                    <span className="text-[10px] font-black text-gray-500 uppercase tracking-[0.3em] sm:tracking-[0.4em]">Post Station</span>
                     <span className="text-[9px] font-black text-gray-600 uppercase tracking-widest hidden sm:block">· Share your art with the community</span>
                   </div>
                   <button
                     type="button"
                     id="create-post-btn"
                     onClick={() => setShowCreateModal(true)}
-                    className="relative z-10 group/cpbtn h-14 px-10 rounded-2xl font-black text-[11px] uppercase tracking-[0.3em] transition-all duration-500 flex items-center gap-3 shadow-2xl active:scale-95 bg-gradient-to-r from-primary to-accent text-white shadow-primary/30 hover:shadow-primary/60 hover:-translate-y-1 hover:scale-105"
+                    className="relative z-10 group/cpbtn w-full sm:w-auto h-12 sm:h-14 px-6 sm:px-10 rounded-2xl font-black text-[11px] uppercase tracking-[0.25em] sm:tracking-[0.3em] transition-all duration-500 flex items-center justify-center gap-3 shadow-2xl active:scale-95 bg-gradient-to-r from-primary to-accent text-white shadow-primary/30 hover:shadow-primary/60 hover:-translate-y-1 sm:hover:scale-105"
                   >
                     <span className="w-7 h-7 rounded-xl bg-white/20 flex items-center justify-center group-hover/cpbtn:rotate-90 transition-transform duration-500">
                       <Plus size={16} className="text-white" />
@@ -424,7 +427,7 @@ export default function CommunityView() {
                 </div>
 
                 {posts.length === 0 ? (
-                  <div className="text-center py-40 bg-dark-card border-2 border-dashed border-white/5 rounded-[4rem] group/zero">
+                  <div className="text-center py-24 sm:py-40 bg-dark-card border-2 border-dashed border-white/5 rounded-3xl sm:rounded-[4rem] group/zero">
                      <div className="absolute inset-0 bg-primary/5 opacity-0 group-hover/zero:opacity-100 transition-opacity" />
                     <div className="w-24 h-24 bg-surface rounded-[2rem] border border-white/5 flex items-center justify-center mx-auto mb-8 shadow-2xl relative z-10">
                        <ImageIcon size={40} className="text-gray-700"/>
@@ -433,25 +436,26 @@ export default function CommunityView() {
                     <p className="text-gray-500 font-medium relative z-10">Initiate the first message for this group.</p>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-8">
                     {posts.filter(p => p?._id && p?.imageUrl).map((p, i) => {
                       const artist = p.artist;
                       const artistId = artist?._id || artist;
                       const artistImg = artist?.profileImage ? mediaSrc(artist.profileImage) : null;
+                      const { liked, count: likeCount } = getLikeState(p, 'artwork');
                       return (
-                      <div key={p._id} className="group/card aspect-[4/5] rounded-[2.5rem] bg-dark-card border border-white/5 cursor-pointer relative shadow-2xl hover:shadow-primary/20 transform hover:-translate-y-2 transition-all duration-700 animate-slide-up" style={{ animationDelay: `${i * 100}ms` }} onClick={() => setSelectedArtwork(p)}>
+                      <div key={p._id} className="group/card aspect-[4/5] rounded-3xl sm:rounded-[2.5rem] bg-dark-card border border-white/5 cursor-pointer relative shadow-2xl hover:shadow-primary/20 transform sm:hover:-translate-y-2 transition-all duration-700 animate-slide-up" style={{ animationDelay: `${i * 100}ms` }} onClick={() => setSelectedArtwork(p)}>
                         {/* Image wrapper with overflow hidden so image is clipped to card shape */}
-                        <div className="absolute inset-0 rounded-[2.5rem] overflow-hidden">
+                        <div className="absolute inset-0 rounded-3xl sm:rounded-[2.5rem] overflow-hidden">
                           <img src={mediaSrc(p.imageUrl)} alt={p.title || 'Post'} className="w-full h-full object-cover transition-transform duration-1000 group-hover/card:scale-110" />
-                          <div className="absolute inset-0 bg-gradient-to-t from-[#0c0d0f] via-transparent to-transparent opacity-60 group-hover/card:opacity-90 transition-opacity duration-500" />
+                          <div className="absolute inset-0 bg-gradient-to-t from-[#0c0d0f] via-transparent to-transparent opacity-80 group-hover/card:opacity-95 transition-opacity duration-500" />
                         </div>
 
                         {/* Artist bar — sits above image, NOT clipped */}
                         <button
                           onClick={(e) => { e.stopPropagation(); if (artistId) navigate(`/profile/${artistId}`); }}
-                          className="absolute top-4 left-4 right-4 z-30 flex items-center gap-3 rounded-2xl bg-black/60 border border-white/10 px-4 py-3 text-left backdrop-blur-xl transition-all hover:border-primary/50 hover:bg-black/80"
+                          className="absolute top-3 left-3 right-3 sm:top-4 sm:left-4 sm:right-4 z-30 flex items-center gap-3 rounded-2xl bg-black/60 border border-white/10 px-3 sm:px-4 py-2.5 sm:py-3 text-left backdrop-blur-xl transition-all hover:border-primary/50 hover:bg-black/80"
                         >
-                          <span className="w-10 h-10 rounded-xl bg-primary/10 border border-white/10 overflow-hidden flex items-center justify-center text-xs font-black text-primary shrink-0">
+                          <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-primary/10 border border-white/10 overflow-hidden flex items-center justify-center text-xs font-black text-primary shrink-0">
                             {artistImg ? <img src={artistImg} alt="" className="w-full h-full object-cover" /> : artist?.username?.[0]?.toUpperCase()}
                           </span>
                           <span className="min-w-0">
@@ -460,24 +464,28 @@ export default function CommunityView() {
                           </span>
                         </button>
                         
-                        <div className="absolute bottom-8 left-8 right-8 z-20 translate-y-4 opacity-0 group-hover/card:translate-y-0 group-hover/card:opacity-100 transition-all duration-500">
+                        <div className="absolute bottom-5 left-5 right-5 sm:bottom-8 sm:left-8 sm:right-8 z-20 md:translate-y-4 opacity-100 md:opacity-0 md:group-hover/card:translate-y-0 md:group-hover/card:opacity-100 transition-all duration-500">
                            <div className="flex items-center gap-3 mb-2">
-                              <span className="text-[8px] font-black text-primary uppercase tracking-[0.4em] bg-primary/10 px-3 py-1 rounded-lg border border-primary/20 backdrop-blur-md">Message</span>
+                              <span className="text-[8px] font-black text-primary uppercase tracking-[0.4em] bg-primary/10 px-3 py-1 rounded-lg border border-primary/20 backdrop-blur-md">Post</span>
                               {p.isAdultContent && <span className="text-[8px] font-black text-accent uppercase tracking-[0.4em] bg-accent/10 px-3 py-1 rounded-lg border border-accent/20 backdrop-blur-md">18+</span>}
                            </div>
-                           <h4 className="text-xl font-black text-white tracking-tighter truncate">{p.title || 'Untitled Post'}</h4>
-                           <div className="flex items-center justify-between mt-4 pt-4 border-t border-white/10">
-                              <div className="flex items-center gap-2">
-                                 <Heart size={14} className="text-red-500 fill-red-500/20" />
-                                 <span className="text-[10px] font-black text-white">{p.likes?.length || 0}</span>
-                              </div>
-                              <span className="text-[9px] font-black text-gray-500 uppercase tracking-widest">{new Date(p.createdAt).toLocaleDateString()}</span>
+                           <h4 className="text-lg sm:text-xl font-black text-white tracking-tighter truncate">{p.title || 'Untitled Post'}</h4>
+                           <div className="flex items-center justify-between mt-3 pt-3 border-t border-white/10">
+                              <button
+                                type="button"
+                                onClick={(e) => toggleLike(p, 'artwork', e)}
+                                className={`flex items-center gap-2 px-2.5 py-1 rounded-lg transition-colors ${liked ? 'bg-red-500/20 text-red-400' : 'bg-white/10 text-white hover:text-red-400'}`}
+                              >
+                                 <Heart size={14} fill={liked ? 'currentColor' : 'none'} className={liked ? 'text-red-500' : ''} />
+                                 <span className="text-[10px] font-black">{likeCount}</span>
+                              </button>
+                              <span className="text-[9px] font-black text-gray-400 uppercase tracking-widest">{new Date(p.createdAt).toLocaleDateString()}</span>
                            </div>
                         </div>
                         
                         {/* Interactive UI corners */}
-                        <div className="absolute top-6 left-6 w-8 h-8 border-t-2 border-l-2 border-white/20 rounded-tl-xl opacity-0 group-hover/card:opacity-100 transition-opacity duration-700 z-10" />
-                        <div className="absolute bottom-6 right-6 w-8 h-8 border-b-2 border-r-2 border-white/20 rounded-br-xl opacity-0 group-hover/card:opacity-100 transition-opacity duration-700 z-10" />
+                        <div className="hidden sm:block absolute top-6 left-6 w-8 h-8 border-t-2 border-l-2 border-white/20 rounded-tl-xl opacity-0 group-hover/card:opacity-100 transition-opacity duration-700 z-10" />
+                        <div className="hidden sm:block absolute bottom-6 right-6 w-8 h-8 border-b-2 border-r-2 border-white/20 rounded-br-xl opacity-0 group-hover/card:opacity-100 transition-opacity duration-700 z-10" />
                       </div>
                     );})}
                   </div>
@@ -518,13 +526,13 @@ export default function CommunityView() {
               <div className="bg-dark-card border border-white/5 rounded-[3.5rem] overflow-hidden flex flex-col shadow-[0_60px_120px_-30px_rgba(0,0,0,0.8)] relative group/chatbox" style={{height: '75vh'}}>
                 <div className="absolute inset-0 bg-primary/5 opacity-0 group-hover/chatbox:opacity-100 transition-opacity duration-1000 pointer-events-none" />
                 
-                <div className="px-12 py-8 border-b border-white/5 bg-surface/30 backdrop-blur-3xl flex items-center justify-between relative z-10">
-                  <div className="flex items-center gap-6">
-                    <div className="w-16 h-16 rounded-[1.5rem] bg-primary/10 flex items-center justify-center text-primary shadow-2xl border border-primary/20">
-                       <MessageCircle size={32} />
+                <div className="px-4 sm:px-12 py-5 sm:py-8 border-b border-white/5 bg-surface/30 backdrop-blur-3xl flex items-center justify-between relative z-10">
+                  <div className="flex items-center gap-4 sm:gap-6">
+                    <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl sm:rounded-[1.5rem] bg-primary/10 flex items-center justify-center text-primary shadow-2xl border border-primary/20 shrink-0">
+                       <MessageCircle size={24} />
                     </div>
                     <div>
-                       <h3 className="text-2xl font-black text-white tracking-tighter leading-none flex items-center gap-4">Group Message Hub <BadgeCheck size={18} className="text-primary fill-primary/10"/></h3>
+                       <h3 className="text-lg sm:text-2xl font-black text-white tracking-tighter leading-none flex items-center gap-2 sm:gap-4">Group Message Hub <BadgeCheck size={18} className="text-primary fill-primary/10 shrink-0"/></h3>
                        <p className="text-[10px] text-gray-500 font-black uppercase tracking-[0.3em] mt-2 flex items-center gap-3">
                           <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" /> {members.length} Integrated Artists Active
                        </p>
@@ -533,7 +541,7 @@ export default function CommunityView() {
 
                 </div>
 
-                <div className="flex-1 overflow-y-auto px-12 py-10 space-y-10 hide-scrollbar scroll-smooth relative z-10">
+                <div className="flex-1 overflow-y-auto px-4 sm:px-12 py-6 sm:py-10 space-y-6 sm:space-y-10 hide-scrollbar scroll-smooth relative z-10">
                   {chatMessages.length === 0 ? (
                     <div className="flex flex-col items-center justify-center h-full space-y-8 opacity-20 group-hover/chatbox:opacity-40 transition-opacity duration-1000">
                        <div className="w-32 h-32 bg-surface/40 rounded-[3rem] border border-dashed border-white/20 flex items-center justify-center">
@@ -596,10 +604,10 @@ export default function CommunityView() {
                   <div ref={chatEndRef} />
                 </div>
 
-                <div className="px-12 pb-12 pt-4 relative z-10">
+                <div className="px-4 sm:px-12 pb-6 sm:pb-12 pt-4 relative z-10">
                   <ChatReplyPreview replyTo={chatReplyTo} onCancel={() => setChatReplyTo(null)}/>
                   <form onSubmit={handleSendChatMsg} className="relative flex items-center group/input shadow-[0_20px_50px_-10px_rgba(0,0,0,0.5)]">
-                    <div className="absolute left-6 flex items-center gap-3">
+                    <div className="hidden sm:flex absolute left-6 items-center gap-3">
                        <button type="button" className="w-12 h-12 rounded-2xl bg-white/5 flex items-center justify-center text-gray-500 hover:text-primary transition-all border border-transparent hover:border-white/10 group/clip">
                           <Paperclip size={20} className="group-hover/clip:rotate-45 transition-transform" />
                        </button>
@@ -608,12 +616,12 @@ export default function CommunityView() {
                       value={chatMsg} 
                       onChange={e => setChatMsg(e.target.value)} 
                       placeholder="Write a group message..." 
-                      className="w-full bg-surface/40 backdrop-blur-3xl border-2 border-white/5 rounded-[2.5rem] pl-20 pr-40 py-6 text-[15px] font-medium text-white placeholder-gray-600 focus:outline-none focus:border-primary/50 transition-all duration-500 shadow-inner group-focus-within/input:bg-surface/60"
+                      className="w-full bg-surface/40 backdrop-blur-3xl border-2 border-white/5 rounded-2xl sm:rounded-[2.5rem] pl-4 sm:pl-20 pr-20 sm:pr-40 py-4 sm:py-6 text-sm sm:text-[15px] font-medium text-white placeholder-gray-600 focus:outline-none focus:border-primary/50 transition-all duration-500 shadow-inner group-focus-within/input:bg-surface/60"
                     />
-                    <div className="absolute right-6 flex items-center gap-4">
-                       <button type="submit" disabled={!chatMsg.trim()} className="h-14 px-8 bg-gradient-to-r from-primary to-accent rounded-[1.5rem] flex items-center justify-center gap-3 text-white shadow-2xl shadow-primary/40 hover:shadow-primary/60 transition-all hover:-translate-y-1 active:scale-95 disabled:opacity-20 disabled:translate-y-0 group/send">
+                    <div className="absolute right-2 sm:right-6 flex items-center gap-4">
+                       <button type="submit" disabled={!chatMsg.trim()} className="h-10 sm:h-14 px-4 sm:px-8 bg-gradient-to-r from-primary to-accent rounded-xl sm:rounded-[1.5rem] flex items-center justify-center gap-3 text-white shadow-2xl shadow-primary/40 hover:shadow-primary/60 transition-all sm:hover:-translate-y-1 active:scale-95 disabled:opacity-20 disabled:translate-y-0 group/send">
                           <span className="text-[10px] font-black uppercase tracking-[0.3em] hidden sm:block">Send</span>
-                          <Send size={20} className="group-hover/send:translate-x-1 group-hover/send:-translate-y-1 transition-transform" />
+                          <Send size={18} className="group-hover/send:translate-x-1 group-hover/send:-translate-y-1 transition-transform" />
                        </button>
                     </div>
                   </form>
