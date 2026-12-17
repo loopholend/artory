@@ -98,6 +98,7 @@ async function exportDatabase() {
 
     // Save to server directory
     fs.writeFileSync(SERVER_OUTPUT_PATH, jsonString, 'utf-8');
+    console.log(`\n💾 Saved: ${SERVER_OUTPUT_PATH} (${(Buffer.byteLength(jsonString) / 1024).toFixed(2)} KB)`);
 
     // Also mirror to root directory for convenient repository-level access
     try {
