@@ -52,7 +52,7 @@ export default function AIMentor() {
     setLoading(true);
     try {
       const r = await api.post('/ai/mentor', { message: userMsg });
-      setMessages(prev => [...prev, { role: 'ai', text: r.data.reply, mentorSuggestion: r.data.mentorSuggestion }]);
+      setMessages(prev => [...prev, { role: 'ai', text: r.data.reply, mentorSuggestions: r.data.mentorSuggestions }]);
     } catch {
       setMessages(prev => [...prev, { role: 'ai', text: "I'm having trouble connecting to my creative circuits. Please try again in a moment." }]);
     }
@@ -100,7 +100,7 @@ export default function AIMentor() {
     : null;
 
   return (
-    <div className="flex flex-col h-[calc(100vh-10rem)] animate-fade-in px-4 lg:px-0 gap-0">
+    <div className="flex flex-col min-h-[calc(100vh-9rem)] lg:h-[calc(100vh-10rem)] animate-fade-in gap-0">
 
       {/* ── Tab Bar ── */}
       <div className="flex-shrink-0 flex items-center gap-1 mb-5 bg-dark-card border border-dark-border/40 rounded-2xl p-1.5 w-fit">
@@ -138,12 +138,12 @@ export default function AIMentor() {
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -20 }}
             transition={{ duration: 0.25 }}
-            className="flex-1 flex flex-col lg:flex-row gap-8 overflow-hidden"
+            className="flex-1 flex flex-col lg:flex-row gap-6 sm:gap-8 lg:overflow-hidden"
           >
             {/* Chat Panel */}
-            <div className="flex-1 flex flex-col bg-dark-card border border-dark-border/40 rounded-[2.5rem] overflow-hidden shadow-2xl">
+            <div className="flex-1 min-h-[420px] flex flex-col bg-dark-card border border-dark-border/40 rounded-3xl sm:rounded-[2.5rem] overflow-hidden shadow-2xl">
               {/* Chat Header */}
-              <div className="flex items-center justify-between px-8 py-6 border-b border-dark-border/30 bg-gradient-to-r from-primary/10 via-transparent to-accent/10">
+              <div className="flex items-center justify-between px-4 sm:px-8 py-4 sm:py-6 border-b border-dark-border/30 bg-gradient-to-r from-primary/10 via-transparent to-accent/10">
                 <div className="flex items-center gap-4">
                   <div className="w-12 h-12 rounded-[1.25rem] bg-primary/20 border border-primary/30 flex items-center justify-center relative">
                     <Bot size={24} className="text-primary" />
@@ -157,7 +157,7 @@ export default function AIMentor() {
               </div>
 
               {/* Messages */}
-              <div className="flex-1 overflow-y-auto px-8 py-10 space-y-8 scroll-smooth hide-scrollbar">
+              <div className="flex-1 overflow-y-auto px-4 sm:px-8 py-6 sm:py-10 space-y-6 sm:space-y-8 scroll-smooth hide-scrollbar">
                 {messages.map((m, i) => (
                   <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'} animate-fade-in`}>
                     <div className={`flex gap-4 max-w-[85%] md:max-w-[70%] ${m.role === 'user' ? 'flex-row-reverse' : ''}`}>
@@ -173,22 +173,27 @@ export default function AIMentor() {
                         <div className={`px-6 py-4 rounded-[1.5rem] text-sm leading-relaxed whitespace-pre-line shadow-xl ${m.role === 'user' ? 'bg-gradient-to-r from-primary to-accent text-white rounded-tr-md font-medium' : 'bg-surface/60 border border-dark-border/40 text-gray-200 rounded-tl-md'}`}>
                           {m.text}
                         </div>
-                        {m.mentorSuggestion && (
-                          <div className="mt-1 bg-dark border border-primary/30 rounded-2xl p-4 shadow-lg flex items-center gap-4 hover:border-primary transition-all">
+                        {m.mentorSuggestions && m.mentorSuggestions.map((suggestion, idx) => (
+                          <div key={idx} className="mt-2 bg-dark border border-primary/30 rounded-2xl p-4 shadow-lg flex flex-col sm:flex-row sm:items-center gap-4 hover:border-primary transition-all">
                             <div className="w-12 h-12 rounded-xl overflow-hidden bg-surface flex-shrink-0">
-                              {m.mentorSuggestion.mentor?.profileImage ? (
-                                <img src={m.mentorSuggestion.mentor.profileImage.startsWith('http') ? m.mentorSuggestion.mentor.profileImage : `${API_BASE}${m.mentorSuggestion.mentor.profileImage}`} alt={m.mentorSuggestion.mentorName} className="w-full h-full object-cover" />
+                              {suggestion.mentor?.profileImage ? (
+                                <img src={suggestion.mentor.profileImage.startsWith('http') ? suggestion.mentor.profileImage : `${API_BASE}${suggestion.mentor.profileImage}`} alt={suggestion.mentorName} className="w-full h-full object-cover" />
                               ) : (
-                                <div className="w-full h-full flex items-center justify-center bg-primary/20 text-primary font-bold">{m.mentorSuggestion.mentorName.charAt(0)}</div>
+                                <div className="w-full h-full flex items-center justify-center bg-primary/20 text-primary font-bold">{suggestion.mentorName.charAt(0)}</div>
                               )}
                             </div>
-                            <div>
-                              <p className="text-sm font-black text-white">{m.mentorSuggestion.mentorName}</p>
-                              <p className="text-[10px] text-gray-400 mt-0.5 line-clamp-1">{m.mentorSuggestion.matchReason}</p>
-                              <p className="text-[10px] text-primary font-bold mt-1 tracking-widest uppercase">✦ {m.mentorSuggestion.matchPercentage}% Match</p>
+                            <div className="flex-1 min-w-0">
+                              <p className="text-sm font-black text-white">{suggestion.mentorName}</p>
+                              <p className="text-[10px] text-gray-400 mt-0.5 line-clamp-2">{suggestion.matchReason}</p>
+                              <div className="flex items-center gap-2 mt-1">
+                                <p className="text-[10px] text-primary font-bold tracking-widest uppercase flex-shrink-0">✦ {suggestion.matchPercentage}% Match</p>
+                                {suggestion.mentor?.skills && (
+                                  <p className="text-[10px] text-gray-500 font-medium truncate">| Skills: {suggestion.mentor.skills.slice(0, 3).join(', ')}</p>
+                                )}
+                              </div>
                             </div>
                           </div>
-                        )}
+                        ))}
                       </div>
                     </div>
                   </div>
@@ -209,7 +214,7 @@ export default function AIMentor() {
 
                 {/* Suggested Prompts — show only at start */}
                 {messages.length === 1 && (
-                  <div className="mt-10 px-14 animate-slide-up">
+                  <div className="mt-6 sm:mt-10 px-1 sm:px-14 animate-slide-up">
                     <p className="text-[10px] font-black text-gray-500 mb-4 uppercase tracking-[0.2em]">Try asking</p>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                       {suggestedPrompts.slice(0, 4).map((prompt, i) => (
@@ -245,16 +250,16 @@ export default function AIMentor() {
               </div>
 
               {/* Input */}
-              <div className="px-8 pb-8 pt-4">
+              <div className="px-4 sm:px-8 pb-5 sm:pb-8 pt-3 sm:pt-4">
                 <form onSubmit={handleSubmit} className="relative flex items-center group">
-                  <div className="absolute left-4 w-10 h-10 rounded-xl bg-surface/40 flex items-center justify-center text-gray-500 group-focus-within:text-primary transition-colors">
+                  <div className="hidden sm:flex absolute left-4 w-10 h-10 rounded-xl bg-surface/40 items-center justify-center text-gray-500 group-focus-within:text-primary transition-colors">
                     <Zap size={18} />
                   </div>
                   <input
                     value={input}
                     onChange={e => setInput(e.target.value)}
                     placeholder="Ask anything about art techniques, theory, or feedback..."
-                    className="w-full bg-dark/60 border-2 border-dark-border/40 rounded-3xl pl-16 pr-20 py-5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-primary/50 focus:bg-dark transition-all shadow-inner"
+                    className="w-full bg-dark/60 border-2 border-dark-border/40 rounded-2xl sm:rounded-3xl pl-4 sm:pl-16 pr-16 sm:pr-20 py-4 sm:py-5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-primary/50 focus:bg-dark transition-all shadow-inner"
                   />
                   <div className="absolute right-3 flex items-center gap-2">
                     <button
@@ -398,7 +403,7 @@ export default function AIMentor() {
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: 20 }}
             transition={{ duration: 0.25 }}
-            className="flex-1 bg-dark-card border border-dark-border/40 rounded-[2.5rem] p-8 shadow-2xl overflow-hidden"
+            className="flex-1 bg-dark-card border border-dark-border/40 rounded-3xl sm:rounded-[2.5rem] p-4 sm:p-8 shadow-2xl overflow-y-auto lg:overflow-hidden"
           >
             <MentorRecommendationPanel
               currentUserId={user?._id}

@@ -147,7 +147,7 @@ export default function AdminPanel() {
                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-primary/10 border border-primary/20 text-primary text-[9px] font-black uppercase tracking-widest mb-3">
                   <Activity size={12}/> System Active
                </div>
-               <h1 className="text-5xl font-black text-white tracking-tighter leading-none">Admin <span className="text-primary italic">Panel</span></h1>
+               <h1 className="text-3xl sm:text-5xl font-black text-white tracking-tighter leading-none">Admin <span className="text-primary italic">Panel</span></h1>
             </div>
         </div>
 
@@ -181,7 +181,7 @@ export default function AdminPanel() {
           <button 
             key={tab} 
             onClick={() => setActiveTab(tab)} 
-            className={`px-8 py-4 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all ${activeTab === tab ? 'bg-primary text-white shadow-xl shadow-primary/20' : 'text-gray-500 hover:text-white hover:bg-surface/40'}`}
+            className={`px-4 sm:px-8 py-3 sm:py-4 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all ${activeTab === tab ? 'bg-primary text-white shadow-xl shadow-primary/20' : 'text-gray-500 hover:text-white hover:bg-surface/40'}`}
           >
             {tab}
           </button>
@@ -206,7 +206,7 @@ export default function AdminPanel() {
                     </div>
                   </div>
                 </div>
-                <button onClick={() => handleDelete('users', item._id)} className="w-11 h-11 rounded-xl bg-red-500/10 text-red-500 flex items-center justify-center hover:bg-red-500 hover:text-white transition-all opacity-0 group-hover:opacity-100 shadow-lg">
+                <button onClick={() => handleDelete('users', item._id)} className="w-11 h-11 rounded-xl bg-red-500/10 text-red-500 flex items-center justify-center hover:bg-red-500 hover:text-white transition-all opacity-100 md:opacity-0 md:group-hover:opacity-100 shadow-lg shrink-0">
                   <Trash2 size={20} />
                 </button>
               </div>
@@ -228,7 +228,7 @@ export default function AdminPanel() {
                     <p className="text-xs text-gray-500 font-bold mt-1">{item.members?.length || 0} Artists</p>
                   </div>
                 </div>
-                <button onClick={() => handleDelete('communities', item._id)} className="w-11 h-11 rounded-xl bg-red-500/10 text-red-500 flex items-center justify-center hover:bg-red-500 hover:text-white transition-all opacity-0 group-hover:opacity-100 shadow-lg">
+                <button onClick={() => handleDelete('communities', item._id)} className="w-11 h-11 rounded-xl bg-red-500/10 text-red-500 flex items-center justify-center hover:bg-red-500 hover:text-white transition-all opacity-100 md:opacity-0 md:group-hover:opacity-100 shadow-lg shrink-0">
                   <Trash2 size={20} />
                 </button>
               </div>
@@ -251,7 +251,7 @@ export default function AdminPanel() {
                     </p>
                   </div>
                 </div>
-                <button onClick={() => handleDelete('artworks', item._id)} className="w-11 h-11 rounded-xl bg-red-500/10 text-red-500 flex items-center justify-center hover:bg-red-500 hover:text-white transition-all opacity-0 group-hover:opacity-100 shadow-lg">
+                <button onClick={() => handleDelete('artworks', item._id)} className="w-11 h-11 rounded-xl bg-red-500/10 text-red-500 flex items-center justify-center hover:bg-red-500 hover:text-white transition-all opacity-100 md:opacity-0 md:group-hover:opacity-100 shadow-lg shrink-0">
                   <Trash2 size={20} />
                 </button>
               </div>
@@ -262,7 +262,7 @@ export default function AdminPanel() {
         {activeTab === 'reports' && (
           <div className="space-y-6">
             {dashboard.reports.map((item) => (
-              <div key={item._id} className="bg-dark-card border border-red-500/10 p-8 rounded-[2.5rem] flex items-center justify-between gap-8 group hover:bg-red-500/5 transition-all">
+              <div key={item._id} className="bg-dark-card border border-red-500/10 p-5 sm:p-8 rounded-3xl sm:rounded-[2.5rem] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 sm:gap-8 group hover:bg-red-500/5 transition-all">
                 <div className="flex items-start gap-6">
                   <div className="w-14 h-14 rounded-2xl bg-red-500/10 text-red-500 flex items-center justify-center shadow-inner">
                      <AlertTriangle size={28} />

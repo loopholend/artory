@@ -62,23 +62,23 @@ export default function Community() {
   );
 
   return (
-    <div className="max-w-7xl mx-auto animate-fade-in pb-32 px-6 lg:px-8 selection:bg-primary selection:text-white">
+    <div className="max-w-7xl mx-auto animate-fade-in pb-20 sm:pb-32 selection:bg-primary selection:text-white">
       {/* UI Style Header */}
-      <div className="relative mb-20 group">
+      <div className="relative mb-10 sm:mb-20 group">
         <div className="absolute inset-0 bg-gradient-to-r from-primary/20 via-transparent to-accent/20 blur-[100px] opacity-40 group-hover:opacity-60 transition-opacity duration-1000" />
         
-        <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-10 bg-dark-card border border-white/5 p-12 rounded-[4rem] shadow-[0_40px_80px_-20px_rgba(0,0,0,0.8)] overflow-hidden">
+        <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-6 sm:gap-10 bg-dark-card border border-white/5 p-6 sm:p-12 rounded-3xl sm:rounded-[4rem] shadow-[0_40px_80px_-20px_rgba(0,0,0,0.8)] overflow-hidden">
           <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full -mr-32 -mt-32 blur-3xl" />
           
-          <div className="space-y-4 relative z-10">
+          <div className="space-y-3 sm:space-y-4 relative z-10">
             <div className="flex items-center gap-4">
                <div className="w-12 h-1 bg-primary rounded-full shadow-[0_0_10px_rgba(124,58,237,0.5)]" />
                <span className="text-[10px] font-black text-primary uppercase tracking-[0.5em] italic">Artistic Ecosystem</span>
             </div>
-            <h1 className="text-5xl lg:text-6xl font-black text-white tracking-tighter leading-none">
+            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-white tracking-tighter leading-none">
               Global <span className="text-primary italic">Community</span>
             </h1>
-            <p className="text-gray-500 text-lg font-medium max-w-xl leading-relaxed">Join art communities to share tips, build projects, and try new ideas.</p>
+            <p className="text-gray-500 text-sm sm:text-lg font-medium max-w-xl leading-relaxed">Join art communities to share tips, build projects, and try new ideas.</p>
           </div>
 
           <div className="flex flex-col sm:flex-row items-center gap-6 relative z-10">
@@ -102,7 +102,7 @@ export default function Community() {
       </div>
 
       {showCreate && (
-        <div className="bg-[#0c0d0f] border-2 border-white/10 rounded-[4rem] p-16 mb-20 shadow-[0_0_100px_rgba(0,0,0,0.6)] animate-slide-up relative overflow-hidden group/form">
+        <div className="bg-[#0c0d0f] border-2 border-white/10 rounded-3xl sm:rounded-[4rem] p-6 sm:p-16 mb-12 sm:mb-20 shadow-[0_0_100px_rgba(0,0,0,0.6)] animate-slide-up relative overflow-hidden group/form">
           <div className="absolute top-0 right-0 w-96 h-96 bg-primary/5 rounded-full -mr-48 -mt-48 blur-[100px] pointer-events-none" />
           
           <div className="flex items-center gap-6 mb-12">
@@ -190,12 +190,12 @@ export default function Community() {
           </div>
         </div>
       ) : (
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-10">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-10">
           {filteredCommunities.map((c, idx) => {
             const isMember = c.members?.some(m => (m._id || m) === user?._id);
             const hasPending = c.joinRequests?.some(r => (r.user?._id || r.user) === user?._id);
             return (
-              <div key={c._id} className="group bg-dark-card border border-white/5 hover:border-primary/40 rounded-[3.5rem] p-8 cursor-pointer relative shadow-[0_20px_40px_-10px_rgba(0,0,0,0.5)] hover:shadow-[0_40px_80px_-20px_rgba(124,58,237,0.2)] transition-all duration-700 transform hover:-translate-y-3 animate-slide-up overflow-hidden" style={{ animationDelay: `${idx * 100}ms` }} onClick={() => navigate(`/community/${c._id}`)}>
+              <div key={c._id} className="group bg-dark-card border border-white/5 hover:border-primary/40 rounded-3xl sm:rounded-[3.5rem] p-5 sm:p-8 cursor-pointer relative shadow-[0_20px_40px_-10px_rgba(0,0,0,0.5)] hover:shadow-[0_40px_80px_-20px_rgba(124,58,237,0.2)] transition-all duration-700 transform sm:hover:-translate-y-3 animate-slide-up overflow-hidden" style={{ animationDelay: `${idx * 100}ms` }} onClick={() => navigate(`/community/${c._id}`)}>
                 <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-accent/5 opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
                 
                 {/* Privacy badge */}
@@ -251,22 +251,19 @@ export default function Community() {
                     </div>
                   </div>
 
-                  <div className="flex justify-between items-center pt-8 border-t border-white/5">
-                    <div className="flex items-center gap-4">
+                  <div className="flex justify-between items-center pt-6 sm:pt-8 border-t border-white/5 gap-3">
+                    <div className="flex items-center gap-3">
                        <ReportButton targetType="community" targetId={c._id} compact />
-                       <button className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center text-gray-600 hover:text-red-500 transition-all hover:bg-red-500/10">
-                          <Heart size={18} />
-                       </button>
                     </div>
                     <button
                       onClick={(e) => join(e, c._id)}
-                      className={`flex items-center gap-3 px-8 py-3.5 rounded-[1.25rem] text-[10px] font-black uppercase tracking-[0.2em] transition-all duration-500 transform active:scale-95 shadow-2xl ${
+                      className={`flex items-center gap-3 px-6 sm:px-8 py-3 sm:py-3.5 rounded-[1.25rem] text-[10px] font-black uppercase tracking-[0.2em] transition-all duration-500 transform active:scale-95 shadow-2xl ${
                         isMember ? 'bg-surface/60 text-gray-500 hover:bg-red-500 hover:text-white border border-white/5'
                         : hasPending ? 'bg-accent/10 text-accent border border-accent/20'
                         : 'bg-gradient-to-r from-primary to-accent text-white shadow-primary/30 hover:shadow-primary/50 hover:scale-105'
                       }`}
                     >
-                      {isMember ? 'Leave' : hasPending ? 'Pending' : <><Zap size={14}/> Create Group</>}
+                      {isMember ? 'Leave' : hasPending ? 'Pending' : <><Zap size={14}/> Join Community</>}
                     </button>
                   </div>
                 </div>
