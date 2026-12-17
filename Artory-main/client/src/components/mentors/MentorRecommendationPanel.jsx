@@ -148,13 +148,13 @@ export default function MentorRecommendationPanel({ currentUserId, userInterests
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder='e.g. "I want to learn anime character design"'
-            className="w-full bg-dark/60 border-2 border-dark-border/50 rounded-2xl pl-14 pr-32 py-4 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-primary/50 focus:bg-dark transition-all shadow-inner"
+            className="w-full bg-dark/60 border-2 border-dark-border/50 rounded-2xl pl-14 pr-24 sm:pr-32 py-3.5 sm:py-4 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-primary/50 focus:bg-dark transition-all shadow-inner"
             disabled={loading}
           />
           <button
             type="submit"
             disabled={loading || !query.trim()}
-            className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-primary to-accent text-white text-[10px] font-black uppercase tracking-widest hover:shadow-lg hover:shadow-primary/30 disabled:opacity-30 transition-all active:scale-95"
+            className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-xl bg-gradient-to-r from-primary to-accent text-white text-[10px] font-black uppercase tracking-widest hover:shadow-lg hover:shadow-primary/30 disabled:opacity-30 transition-all active:scale-95"
           >
             {loading ? <RefreshCw size={13} className="animate-spin" /> : <Wand2 size={13} />}
             {loading ? 'Finding...' : 'Find'}

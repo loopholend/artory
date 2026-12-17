@@ -3,7 +3,7 @@ import api from '../services/api';
 import toast from 'react-hot-toast';
 import { Plus, X, Calendar, Landmark, Info, Clock, ExternalLink, Sparkles, BookOpen, Search } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import ImageViewerModal from '../components/ImageViewerModal';
+import HistoryViewerModal from '../components/HistoryViewerModal';
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api','') || 'http://localhost:5000';
 
@@ -43,14 +43,14 @@ export default function ArtHistory() {
   );
 
   return (
-    <div className="animate-fade-in max-w-7xl mx-auto px-4 lg:px-0">
+    <div className="animate-fade-in max-w-7xl mx-auto">
       {/* Header Section */}
-      <div className="flex flex-col md:flex-row justify-between items-end mb-12 gap-6">
-        <div className="space-y-4">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 sm:mb-12 gap-4 sm:gap-6">
+        <div className="space-y-3 sm:space-y-4">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-black uppercase tracking-widest">
             <Landmark size={14}/> The Digital Gallery
           </div>
-          <h1 className="text-5xl font-black text-white tracking-tighter leading-none">Art <span className="text-primary italic">Chronicles</span></h1>
+          <h1 className="text-3xl sm:text-5xl font-black text-white tracking-tighter leading-none">Art <span className="text-primary italic">Chronicles</span></h1>
           <p className="text-gray-500 font-bold uppercase text-[10px] tracking-[0.2em] max-w-md">Explore important moments in art history.</p>
         </div>
         
@@ -162,19 +162,19 @@ export default function ArtHistory() {
                   loading="lazy" 
                 />
                 
-                <div className="absolute inset-0 bg-gradient-to-t from-dark via-dark/40 to-transparent flex flex-col justify-end p-10">
-                  <div className="translate-y-8 group-hover:translate-y-0 transition-transform duration-500">
-                    <div className="flex items-center gap-3 mb-4">
+                <div className="absolute inset-0 bg-gradient-to-t from-dark via-dark/40 to-transparent flex flex-col justify-end p-5 sm:p-10">
+                  <div className="md:translate-y-8 md:group-hover:translate-y-0 transition-transform duration-500">
+                    <div className="flex items-center gap-3 mb-2 sm:mb-4">
                       <div className="px-3 py-1 rounded-lg bg-primary/20 backdrop-blur-md border border-primary/30 text-[10px] font-black text-primary uppercase tracking-widest flex items-center gap-2">
                         <Clock size={12}/> {p.historyDate ? new Date(p.historyDate).getFullYear() : 'Ancient'}
                       </div>
-                      <div className="px-3 py-1 rounded-lg bg-white/10 backdrop-blur-md border border-white/10 text-[10px] font-black text-white/80 uppercase tracking-widest flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <div className="px-3 py-1 rounded-lg bg-white/10 backdrop-blur-md border border-white/10 text-[10px] font-black text-white/80 uppercase tracking-widest flex items-center gap-2 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
                          Historical Record
                       </div>
                     </div>
                     
-                    <h3 className="text-4xl font-black text-white mb-3 tracking-tighter">{p.title}</h3>
-                    <p className="text-gray-300 text-sm font-medium leading-relaxed line-clamp-2 opacity-80 group-hover:opacity-100 transition-opacity mb-6">{p.description}</p>
+                    <h3 className="text-2xl sm:text-4xl font-black text-white mb-2 sm:mb-3 tracking-tighter">{p.title}</h3>
+                    <p className="text-gray-300 text-xs sm:text-sm font-medium leading-relaxed line-clamp-2 opacity-90 sm:opacity-80 group-hover:opacity-100 transition-opacity mb-3 sm:mb-6">{p.description}</p>
                     
                     <button className="flex items-center gap-3 text-[10px] font-black text-primary uppercase tracking-[0.2em] group-hover:gap-5 transition-all">
                        Examine Gallery <ExternalLink size={14}/>
@@ -191,7 +191,7 @@ export default function ArtHistory() {
         </div>
       )}
       
-      <ImageViewerModal isOpen={!!selectedPost} onClose={() => setSelectedPost(null)} artwork={selectedPost} />
+      <HistoryViewerModal isOpen={!!selectedPost} onClose={() => setSelectedPost(null)} post={selectedPost} />
     </div>
   );
 }

@@ -17,7 +17,7 @@ export default function Drawing() {
     const canvas = canvasRef.current;
     if (!canvas) return;
     canvas.width = canvas.parentElement.clientWidth;
-    canvas.height = canvas.parentElement.clientHeight - 80;
+    canvas.height = Math.max(360, canvas.parentElement.clientHeight);
     const ctx = canvas.getContext('2d');
     ctx.fillStyle = '#0F0F1A';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -87,34 +87,35 @@ export default function Drawing() {
   };
 
   return (
-    <div className="animate-fade-in h-[calc(100vh-7rem)] flex flex-col">
-      <div className="flex justify-between items-center mb-4">
-        <div><h1 className="text-3xl font-bold text-white">Drawing Board</h1><p className="text-gray-400 text-sm">Collaborative canvas — draw together in real-time</p></div>
+    <div className="animate-fade-in min-h-[520px] h-[calc(100vh-9rem)] sm:h-[calc(100vh-7rem)] flex flex-col">
+      <div className="flex justify-between items-center mb-3 sm:mb-4">
+        <div><h1 className="text-2xl sm:text-3xl font-bold text-white">Drawing Board</h1><p className="text-gray-400 text-xs sm:text-sm">Collaborative canvas — draw together in real-time</p></div>
       </div>
       {/* Toolbar */}
-      <div className="flex items-center gap-4 mb-4 card py-3">
-        <div className="flex gap-1">
+      <div className="flex flex-wrap items-center gap-2 sm:gap-4 mb-3 sm:mb-4 card p-3 sm:px-5 sm:py-3">
+        <div className="flex flex-wrap gap-1.5 sm:gap-1">
           {colors.map(c => (
             <button key={c} onClick={() => {setColor(c);setTool('pen');}}
-              className={`w-7 h-7 rounded-full border-2 transition-transform hover:scale-110 ${color === c && tool === 'pen' ? 'border-white scale-110' : 'border-transparent'}`}
+              className={`w-6 h-6 sm:w-7 sm:h-7 rounded-full border-2 transition-transform hover:scale-110 ${color === c && tool === 'pen' ? 'border-white scale-110' : 'border-transparent'}`}
               style={{ backgroundColor: c }} />
           ))}
         </div>
-        <div className="w-px h-8 bg-dark-border" />
+        <div className="hidden sm:block w-px h-8 bg-dark-border" />
         <button onClick={() => setTool('pen')} className={`p-2 rounded-lg transition-colors ${tool==='pen'?'bg-primary text-white':'text-gray-400 hover:text-white'}`}><Palette size={18}/></button>
         <button onClick={() => setTool('eraser')} className={`p-2 rounded-lg transition-colors ${tool==='eraser'?'bg-primary text-white':'text-gray-400 hover:text-white'}`}><Eraser size={18}/></button>
         <div className="flex items-center gap-2">
-          <button onClick={() => setSize(s => Math.max(1,s-1))} className="text-gray-400 hover:text-white"><Minus size={16}/></button>
+          <button onClick={() => setSize(s => Math.max(1,s-1))} className="text-gray-400 hover:text-white p-1"><Minus size={16}/></button>
           <span className="text-sm text-white w-6 text-center">{size}</span>
-          <button onClick={() => setSize(s => Math.min(20,s+1))} className="text-gray-400 hover:text-white"><Plus size={16}/></button>
+          <button onClick={() => setSize(s => Math.min(20,s+1))} className="text-gray-400 hover:text-white p-1"><Plus size={16}/></button>
         </div>
-        <div className="w-px h-8 bg-dark-border" />
+        <div className="hidden sm:block w-px h-8 bg-dark-border" />
         <button onClick={clearCanvas} className="p-2 rounded-lg text-red-400 hover:bg-red-500/20 transition-colors"><Trash2 size={18}/></button>
         <button onClick={download} className="p-2 rounded-lg text-green-400 hover:bg-green-500/20 transition-colors"><Download size={18}/></button>
       </div>
       {/* Canvas */}
-      <div className="flex-1 card p-0 overflow-hidden cursor-crosshair">
+      <div className="flex-1 min-h-0 card p-0 overflow-hidden cursor-crosshair">
         <canvas ref={canvasRef}
+          className="touch-none block"
           onMouseDown={startDraw} onMouseMove={draw} onMouseUp={stopDraw} onMouseLeave={stopDraw}
           onTouchStart={startDraw} onTouchMove={draw} onTouchEnd={stopDraw} />
       </div>

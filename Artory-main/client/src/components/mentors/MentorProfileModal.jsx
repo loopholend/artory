@@ -82,7 +82,7 @@ export default function MentorProfileModal({ data, onClose, currentUserId }) {
           exit={{ opacity: 0, y: 40, scale: 0.95 }}
           transition={{ type: 'spring', stiffness: 280, damping: 26 }}
           onClick={(e) => e.stopPropagation()}
-          className="relative w-full max-w-xl bg-dark-card border border-dark-border/60 rounded-[2.5rem] overflow-hidden shadow-2xl max-h-[90vh] overflow-y-auto hide-scrollbar"
+          className="relative w-full max-w-xl bg-dark-card border border-dark-border/60 rounded-3xl sm:rounded-[2.5rem] overflow-hidden shadow-2xl max-h-[90vh] overflow-y-auto hide-scrollbar"
         >
           {/* Header gradient strip */}
           <div className="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-primary via-accent to-pink-500" />
@@ -96,7 +96,7 @@ export default function MentorProfileModal({ data, onClose, currentUserId }) {
           </button>
 
           {/* Profile Header */}
-          <div className="relative px-8 pt-10 pb-6 bg-gradient-to-b from-primary/8 to-transparent">
+          <div className="relative px-5 sm:px-8 pt-8 sm:pt-10 pb-5 sm:pb-6 bg-gradient-to-b from-primary/8 to-transparent">
             <div className="flex items-start gap-5">
               {/* Avatar */}
               <div className="relative flex-shrink-0">
@@ -159,7 +159,7 @@ export default function MentorProfileModal({ data, onClose, currentUserId }) {
             )}
           </div>
 
-          <div className="px-8 pb-8 space-y-6">
+          <div className="px-5 sm:px-8 pb-6 sm:pb-8 space-y-5 sm:space-y-6">
             {/* AI Match Reason */}
             {matchReason && (
               <div className="bg-gradient-to-r from-primary/10 to-accent/10 border border-primary/20 rounded-2xl p-5">
