@@ -5,23 +5,20 @@ import api from '../services/api';
 import toast from 'react-hot-toast';
 import { Heart, MessageCircle, Eye, Search, BadgeCheck, Bot, Users, Upload, Sparkles, GraduationCap, Trophy, Handshake, ArrowRight, Play, Star, TrendingUp, Compass, Zap, Flame, Shield, Award, Palette } from 'lucide-react';
 import ImageViewerModal from '../components/ImageViewerModal';
+import { useLikes } from '../context/LikeContext';
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api','') || 'http://localhost:5000';
 
 function ArtCard({ artwork, onDeleted }) {
   const { user } = useAuth();
+  const { getLikeState, toggleLike } = useLikes();
   const navigate = useNavigate();
-  const [liked, setLiked] = useState(artwork.likes?.includes(user?._id));
-  const [likeCount, setLikeCount] = useState(artwork.likes?.length || 0);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
+  const { liked, count: likeCount } = getLikeState(artwork, 'artwork');
+
   const handleLike = async (e) => {
-    e.stopPropagation();
-    try {
-      const res = await api.post(`/artwork/${artwork._id}/like`);
-      setLiked(res.data.liked);
-      setLikeCount(res.data.likes);
-    } catch (err) { toast.error('Failed to like'); }
+    await toggleLike(artwork, 'artwork', e);
   };
 
   const imgSrc = artwork.imageUrl?.startsWith('http') ? artwork.imageUrl : `${API_BASE}${artwork.imageUrl}`;
@@ -36,30 +33,30 @@ function ArtCard({ artwork, onDeleted }) {
 
   return (
     <>
-      <div className="group cursor-pointer flex-shrink-0 w-[260px] animate-slide-up" onClick={() => setIsModalOpen(true)}>
-        <div className="relative aspect-[3/4] rounded-[2.5rem] overflow-hidden mb-5 bg-surface/20 border border-white/5 shadow-2xl transition-all duration-500 group-hover:-translate-y-3 group-hover:shadow-primary/20 group-hover:border-primary/30">
+      <div className="group cursor-pointer flex-shrink-0 w-[230px] sm:w-[260px] animate-slide-up" onClick={() => setIsModalOpen(true)}>
+        <div className="relative aspect-[3/4] rounded-[2rem] sm:rounded-[2.5rem] overflow-hidden mb-4 sm:mb-5 bg-surface/20 border border-white/5 shadow-2xl transition-all duration-500 sm:group-hover:-translate-y-3 group-hover:shadow-primary/20 group-hover:border-primary/30">
           <img
             src={imgSrc}
             alt={artwork.title}
-            className="w-full h-full object-cover transition-transform duration-[1.5s] group-hover:scale-110"
+            className="w-full h-full object-cover transition-transform duration-[1.5s] sm:group-hover:scale-110"
             loading="lazy"
             onError={(e) => { e.target.parentElement.style.display = 'none'; }}
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-dark via-dark/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+          <div className="absolute inset-0 bg-gradient-to-t from-dark via-dark/20 to-transparent opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-500" />
           
           <div className="absolute top-4 left-4">
-             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-dark/60 backdrop-blur-xl border border-white/10 text-[9px] font-black uppercase tracking-widest text-primary opacity-0 group-hover:opacity-100 transition-all duration-500 transform -translate-y-2 group-hover:translate-y-0">
+             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-dark/60 backdrop-blur-xl border border-white/10 text-[9px] font-black uppercase tracking-widest text-primary opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-all duration-500 sm:transform sm:-translate-y-2 sm:group-hover:translate-y-0">
                 <Sparkles size={10}/> {artwork.category}
              </div>
           </div>
 
-          <div className="absolute bottom-5 left-5 right-5 flex justify-between items-center opacity-0 group-hover:opacity-100 translate-y-4 group-hover:translate-y-0 transition-all duration-500">
+          <div className="absolute bottom-4 left-4 right-4 sm:bottom-5 sm:left-5 sm:right-5 flex justify-between items-center opacity-100 sm:opacity-0 sm:translate-y-4 sm:group-hover:translate-y-0 sm:group-hover:opacity-100 transition-all duration-500">
              <div className="flex items-center gap-3">
                 <div className="w-8 h-8 rounded-xl bg-primary/20 border border-primary/40 flex items-center justify-center text-xs font-black text-white shadow-inner">
                    {artwork.artist?.username?.[0]?.toUpperCase()}
                 </div>
                 <div className="min-w-0">
-                   <p className="text-[10px] font-black text-white truncate max-w-[100px] leading-none">{typeof artwork.artist === 'object' ? artwork.artist?.username : artwork.artist}</p>
+                   <p className="text-[10px] font-black text-white truncate max-w-[100px] leading-none">{artwork.artist?.username}</p>
                    <p className="text-[8px] font-black text-primary uppercase tracking-widest mt-1">Artist</p>
                 </div>
              </div>
@@ -75,7 +72,7 @@ function ArtCard({ artwork, onDeleted }) {
               {artistImg ? <img src={artistImg} alt="" className="w-full h-full object-cover" /> : artist?.username?.[0]?.toUpperCase()}
             </span>
             <span className="min-w-0">
-              <span className="block text-xs font-black text-white truncate group-hover/artist:text-primary transition-colors">{typeof artist === 'object' ? artist?.username : artist || 'Artist'}</span>
+              <span className="block text-xs font-black text-white truncate group-hover/artist:text-primary transition-colors">{artist?.username || 'Artist'}</span>
               <span className="block text-[8px] font-black uppercase tracking-widest text-gray-500">View profile</span>
             </span>
           </button>
@@ -103,35 +100,39 @@ const topCommunities = [
 
 export default function Feed() {
   const { user } = useAuth();
+  const { getLikeState, syncItems, toggleLike } = useLikes();
   const [artworks, setArtworks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
+  const [selectedArtwork, setSelectedArtwork] = useState(null);
   const navigate = useNavigate();
 
   const fetchFeed = async (p = 1) => {
     setLoading(true);
     try {
-      const res = await api.get(`/artworks`);
-      const data = Array.isArray(res.data) ? res.data : (res.data.artworks || []);
-      setArtworks(data);
-      setTotalPages(1);
+      const res = await api.get(`/artwork/feed?page=${p}&limit=12`);
+      const list = res.data.artworks || [];
+      setArtworks(prev => p === 1 ? list : [...prev, ...list]);
+      syncItems(list, 'artwork');
+      setTotalPages(res.data.pages);
     } catch (err) { toast.error('Connection to Void failed'); }
     finally { setLoading(false); }
   };
 
   const handleArtworkDeleted = (artworkId) => {
     setArtworks(prev => prev.filter(art => art._id !== artworkId));
+    setSelectedArtwork((prev) => (prev?._id === artworkId ? null : prev));
   };
 
   useEffect(() => { fetchFeed(); }, []);
 
   return (
-    <div className="max-w-7xl mx-auto space-y-16 animate-fade-in pb-20 px-4 lg:px-0 selection:bg-primary selection:text-white">
+    <div className="max-w-7xl mx-auto space-y-10 sm:space-y-16 animate-fade-in pb-16 sm:pb-20 selection:bg-primary selection:text-white">
       {/* Dynamic Header & AI Insight Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-stretch">
         {/* Top Banner */}
-        <div className="lg:col-span-8 relative overflow-hidden rounded-[3rem] bg-dark-card border border-white/5 min-h-[450px] shadow-2xl group">
+        <div className="lg:col-span-8 relative overflow-hidden rounded-3xl sm:rounded-[3rem] bg-dark-card border border-white/5 min-h-[320px] sm:min-h-[420px] lg:min-h-[450px] shadow-2xl group">
           <div className="absolute inset-0">
             <img
               src="https://images.unsplash.com/photo-1543857778-c4a1a3e0b2eb?auto=format&fit=crop&q=80&w=1400"
@@ -143,31 +144,31 @@ export default function Feed() {
             <div className="absolute inset-0 bg-primary/5 group-hover:bg-primary/10 transition-colors" />
           </div>
 
-          <div className="relative z-10 p-12 md:p-16 flex flex-col justify-center h-full max-w-2xl space-y-8">
+          <div className="relative z-10 p-6 sm:p-10 md:p-16 flex flex-col justify-center h-full max-w-2xl space-y-5 sm:space-y-8">
             <div className="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-black uppercase tracking-[0.3em] w-fit animate-pulse">
               <Zap size={14}/> New Updates
             </div>
             
-            <h1 className="text-5xl md:text-7xl font-black text-white leading-[0.9] tracking-tighter">
+            <h1 className="text-3xl sm:text-5xl md:text-7xl font-black text-white leading-[0.95] tracking-tighter">
               Expand Your <br/>
               <span className="text-primary italic">Creative</span> <br/>
               Dominion.
             </h1>
             
-            <p className="text-gray-400 text-lg md:text-xl font-medium leading-relaxed max-w-lg">
+            <p className="text-gray-400 text-sm sm:text-lg md:text-xl font-medium leading-relaxed max-w-lg">
               Welcome back, {user?.username}. The community has evolved. Engage with new artists and master the gallery.
             </p>
             
-            <div className="flex flex-wrap gap-5 pt-4">
+            <div className="flex flex-wrap gap-3 sm:gap-5 pt-2 sm:pt-4">
               <button
                 onClick={() => navigate('/explore')}
-                className="bg-gradient-to-r from-primary to-accent text-white font-black px-10 py-5 rounded-[1.5rem] shadow-2xl shadow-primary/30 hover:shadow-primary/50 hover:scale-[1.02] active:scale-95 transition-all text-[11px] uppercase tracking-[0.2em]"
+                className="bg-gradient-to-r from-primary to-accent text-white font-black px-6 sm:px-10 py-4 sm:py-5 rounded-2xl sm:rounded-[1.5rem] shadow-2xl shadow-primary/30 hover:shadow-primary/50 hover:scale-[1.02] active:scale-95 transition-all text-[11px] uppercase tracking-[0.2em]"
               >
                 Enter The Void
               </button>
               <button
                 onClick={() => navigate('/upload')}
-                className="bg-white/5 backdrop-blur-xl border border-white/10 text-white hover:bg-white/10 font-black px-10 py-5 rounded-[1.5rem] transition-all active:scale-95 text-[11px] uppercase tracking-[0.2em] flex items-center gap-3"
+                className="bg-white/5 backdrop-blur-xl border border-white/10 text-white hover:bg-white/10 font-black px-6 sm:px-10 py-4 sm:py-5 rounded-2xl sm:rounded-[1.5rem] transition-all active:scale-95 text-[11px] uppercase tracking-[0.2em] flex items-center gap-3"
               >
                 Gallery Vision <Upload size={18} />
               </button>
@@ -191,7 +192,7 @@ export default function Feed() {
         </div>
 
         {/* AI Mentor Integration */}
-        <div className="lg:col-span-4 bg-dark-card border border-white/5 rounded-[3rem] p-10 flex flex-col justify-between shadow-2xl relative overflow-hidden group">
+        <div className="lg:col-span-4 bg-dark-card border border-white/5 rounded-3xl sm:rounded-[3rem] p-6 sm:p-10 flex flex-col justify-between shadow-2xl relative overflow-hidden group">
           <div className="absolute top-0 right-0 w-48 h-48 bg-primary/5 rounded-full -mr-24 -mt-24 blur-[80px] transition-all group-hover:bg-primary/10" />
           
           <div className="space-y-8">
@@ -246,15 +247,15 @@ export default function Feed() {
       </div>
 
       {/* Featured Gallery */}
-      <div className="space-y-10">
-        <div className="flex flex-col md:flex-row justify-between items-end gap-4 px-2">
+      <div className="space-y-6 sm:space-y-10">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 px-1 sm:px-2">
           <div>
-            <div className="inline-flex items-center gap-2 text-primary font-black text-[10px] uppercase tracking-[0.3em] mb-3">
+            <div className="inline-flex items-center gap-2 text-primary font-black text-[10px] uppercase tracking-[0.3em] mb-2 sm:mb-3">
                <Flame size={14}/> Trending Pulse
             </div>
-            <h2 className="text-4xl font-black text-white tracking-tighter">Featured <span className="text-primary italic">Art</span></h2>
+            <h2 className="text-2xl sm:text-4xl font-black text-white tracking-tighter">Featured <span className="text-primary italic">Art</span></h2>
           </div>
-          <button onClick={() => navigate('/explore')} className="text-[10px] font-black text-primary uppercase tracking-[0.2em] hover:underline flex items-center gap-3 group bg-primary/10 px-6 py-3 rounded-xl border border-primary/20">
+          <button onClick={() => navigate('/explore')} className="text-[10px] font-black text-primary uppercase tracking-[0.2em] hover:underline flex items-center gap-3 group bg-primary/10 px-5 sm:px-6 py-2.5 sm:py-3 rounded-xl border border-primary/20">
             View All Documentation <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
           </button>
         </div>
@@ -291,9 +292,9 @@ export default function Feed() {
       </div>
 
       {/* Quick Links */}
-      <div className="bg-dark-card border border-white/5 rounded-[4rem] p-10 shadow-2xl relative overflow-hidden group">
+      <div className="bg-dark-card border border-white/5 rounded-3xl sm:rounded-[4rem] p-5 sm:p-10 shadow-2xl relative overflow-hidden group">
         <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-accent/5 opacity-0 group-hover:opacity-100 transition-opacity" />
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-8 relative z-10">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 sm:gap-8 relative z-10">
           {[
             { icon: Upload, label: 'Upload', desc: 'Save Art', color: 'text-blue-400', route: '/upload' },
             { icon: Bot, label: 'AI Studio', desc: 'Art Tools', color: 'text-primary', route: '/ai-mentor' },
@@ -318,51 +319,57 @@ export default function Feed() {
       </div>
 
       {/* Main Exploration Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-         <div className="lg:col-span-8 space-y-12">
-            <div className="flex items-center justify-between px-2">
-               <h2 className="text-3xl font-black text-white tracking-tighter flex items-center gap-4">
-                  Gallery <span className="text-primary italic">Stream</span> <Sparkles size={24} className="text-primary animate-pulse"/>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-12">
+         <div className="lg:col-span-8 space-y-8 sm:space-y-12">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-1 sm:px-2">
+               <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tighter flex items-center gap-3 sm:gap-4">
+                  Gallery <span className="text-primary italic">Stream</span> <Sparkles size={22} className="text-primary animate-pulse"/>
                </h2>
-               <div className="flex gap-4">
+               <div className="flex flex-wrap gap-2 sm:gap-4">
                   {['All', 'Digital', 'Traditional'].map(filter => (
-                    <button key={filter} className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${filter === 'All' ? 'bg-primary text-white shadow-lg' : 'bg-surface/40 text-gray-500 hover:text-white'}`}>
+                    <button key={filter} className={`px-3.5 sm:px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${filter === 'All' ? 'bg-primary text-white shadow-lg' : 'bg-surface/40 text-gray-500 hover:text-white'}`}>
                        {filter}
                     </button>
                   ))}
                </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
               {artworks.map((a, idx) => {
                 const imgSrc = a.imageUrl?.startsWith('http') ? a.imageUrl : `${API_BASE}${a.imageUrl}`;
                 const artistImg = a.artist?.profileImage ? (a.artist.profileImage.startsWith('http') ? a.artist.profileImage : `${API_BASE}${a.artist.profileImage}`) : null;
+                const { liked, count: likeCount } = getLikeState(a, 'artwork');
                 return (
-                  <div key={a._id} className="group bg-dark-card border border-white/5 rounded-[3rem] p-6 cursor-pointer hover:border-primary/40 transition-all duration-500 shadow-2xl animate-slide-up" style={{ animationDelay: `${idx * 100}ms` }} onClick={() => navigate('/explore')}>
-                    <div className="relative aspect-[16/11] overflow-hidden rounded-[2.5rem] mb-6 shadow-inner">
-                      <img src={imgSrc} alt={a.title} className="w-full h-full object-cover transition-transform duration-[2s] group-hover:scale-110" loading="lazy" />
-                      <div className="absolute inset-0 bg-gradient-to-t from-dark/90 via-dark/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                  <div key={a._id} className="group bg-dark-card border border-white/5 rounded-3xl sm:rounded-[3rem] p-4 sm:p-6 cursor-pointer hover:border-primary/40 transition-all duration-500 shadow-2xl animate-slide-up" style={{ animationDelay: `${idx * 100}ms` }} onClick={() => setSelectedArtwork(a)}>
+                    <div className="relative aspect-[16/11] overflow-hidden rounded-2xl sm:rounded-[2.5rem] mb-4 sm:mb-6 shadow-inner">
+                      <img src={imgSrc} alt={a.title} className="w-full h-full object-cover transition-transform duration-[2s] sm:group-hover:scale-110" loading="lazy" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-dark/90 via-dark/10 to-transparent opacity-60 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-500" />
                       
-                      <div className="absolute bottom-6 left-6 right-6 flex justify-between items-end opacity-0 group-hover:opacity-100 translate-y-4 group-hover:translate-y-0 transition-all duration-500">
+                      <div className="absolute bottom-4 left-4 right-4 sm:bottom-6 sm:left-6 sm:right-6 flex justify-between items-end opacity-100 sm:opacity-0 sm:translate-y-4 sm:group-hover:translate-y-0 sm:group-hover:opacity-100 transition-all duration-500">
                          <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-xl bg-primary/20 backdrop-blur-xl border border-primary/40 flex items-center justify-center font-black text-primary">
+                            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-primary/20 backdrop-blur-xl border border-primary/40 flex items-center justify-center font-black text-primary">
                                {a.artist?.username?.[0]?.toUpperCase()}
                             </div>
                             <div className="min-w-0">
-                               <p className="text-xs font-black text-white truncate">{typeof a.artist === 'object' ? a.artist?.username : a.artist}</p>
+                               <p className="text-xs font-black text-white truncate">{a.artist?.username}</p>
                                <p className="text-[9px] font-black text-primary uppercase tracking-widest">Master</p>
                             </div>
                          </div>
                       </div>
                     </div>
                     <div className="flex flex-col gap-3 px-2">
-                      <div className="flex justify-between items-start">
-                         <h3 className="font-black text-xl text-white tracking-tight group-hover:text-primary transition-colors truncate flex-1">{a.title}</h3>
-                         <div className="flex items-center gap-4 text-gray-500 font-black text-[10px]">
-                            <span className="flex items-center gap-1.5"><Heart size={14} className="text-primary"/> {a.likes?.length || 0}</span>
-                         </div>
+                      <div className="flex justify-between items-start gap-3">
+                         <h3 className="font-black text-lg sm:text-xl text-white tracking-tight group-hover:text-primary transition-colors truncate flex-1">{a.title}</h3>
+                         <button
+                           type="button"
+                           onClick={(e) => toggleLike(a, 'artwork', e)}
+                           className={`flex items-center gap-1.5 font-black text-xs px-2.5 py-1 rounded-xl transition-all ${liked ? 'text-primary bg-primary/10 scale-105' : 'text-gray-400 hover:text-primary bg-white/5'}`}
+                         >
+                            <Heart size={14} fill={liked ? 'currentColor' : 'none'} className={liked ? 'text-primary' : ''} />
+                            <span>{likeCount}</span>
+                         </button>
                       </div>
-                      <p className="text-xs text-gray-500 font-medium line-clamp-2 leading-relaxed opacity-0 group-hover:opacity-100 transition-opacity">Discover the depth of this artwork in the exploration gallery.</p>
+                      <p className="text-xs text-gray-500 font-medium line-clamp-2 leading-relaxed opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">Discover the depth of this artwork in the exploration gallery.</p>
                       <button
                         onClick={(e) => { e.stopPropagation(); if (a.artist?._id) navigate(`/profile/${a.artist._id}`); }}
                         className="flex items-center gap-3 pt-2 text-left group/artist"
@@ -371,7 +378,7 @@ export default function Feed() {
                           {artistImg ? <img src={artistImg} alt="" className="w-full h-full object-cover" /> : a.artist?.username?.[0]?.toUpperCase()}
                         </span>
                         <span className="min-w-0">
-                          <span className="block text-xs font-black text-white truncate group-hover/artist:text-primary transition-colors">{typeof a.artist === 'object' ? a.artist?.username : a.artist || 'Artist'}</span>
+                          <span className="block text-xs font-black text-white truncate group-hover/artist:text-primary transition-colors">{a.artist?.username || 'Artist'}</span>
                           <span className="block text-[8px] font-black uppercase tracking-widest text-gray-500">View profile</span>
                         </span>
                       </button>
@@ -383,7 +390,7 @@ export default function Feed() {
             
             {page < totalPages && (
               <div className="text-center pt-8">
-                <button onClick={() => { setPage(p => p + 1); fetchFeed(page + 1); }} className="px-16 py-6 rounded-[2rem] bg-surface/20 border border-white/5 text-white font-black text-[11px] uppercase tracking-[0.3em] hover:bg-primary hover:border-primary shadow-2xl transition-all active:scale-95 group">
+                <button onClick={() => { setPage(p => p + 1); fetchFeed(page + 1); }} className="w-full sm:w-auto px-10 sm:px-16 py-5 sm:py-6 rounded-2xl sm:rounded-[2rem] bg-surface/20 border border-white/5 text-white font-black text-[11px] uppercase tracking-[0.3em] hover:bg-primary hover:border-primary shadow-2xl transition-all active:scale-95 group">
                    Load More <span className="text-primary group-hover:text-white transition-colors">Artworks</span>
                 </button>
               </div>
@@ -391,27 +398,27 @@ export default function Feed() {
          </div>
 
          {/* Sidebar */}
-         <div className="lg:col-span-4 space-y-12">
-            <div className="space-y-8">
+         <div className="lg:col-span-4 space-y-8 sm:space-y-12">
+            <div className="space-y-6 sm:space-y-8">
                <div className="flex items-center justify-between px-2">
                   <h2 className="text-2xl font-black text-white tracking-tighter">Art <span className="text-primary italic">Community</span></h2>
                   <Users size={20} className="text-gray-700"/>
                </div>
-               <div className="bg-dark-card border border-white/5 rounded-[3rem] p-6 shadow-2xl space-y-4">
+               <div className="bg-dark-card border border-white/5 rounded-3xl sm:rounded-[3rem] p-4 sm:p-6 shadow-2xl space-y-4">
                  {topCommunities.map((c, idx) => (
                    <div
                      key={idx}
                      onClick={() => navigate('/community')}
-                     className="flex items-center gap-5 p-5 rounded-[2rem] hover:bg-surface/40 cursor-pointer transition-all duration-500 group border border-transparent hover:border-white/5"
+                     className="flex items-center gap-4 sm:gap-5 p-4 sm:p-5 rounded-2xl sm:rounded-[2rem] hover:bg-surface/40 cursor-pointer transition-all duration-500 group border border-transparent hover:border-white/5"
                    >
-                     <div className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${c.color} flex items-center justify-center text-3xl shadow-2xl transition-all group-hover:scale-110 group-hover:rotate-3`}>
+                     <div className={`w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br ${c.color} flex items-center justify-center text-2xl sm:text-3xl shadow-2xl transition-all group-hover:scale-110 group-hover:rotate-3 shrink-0`}>
                        {c.emoji}
                      </div>
                      <div className="flex-1 min-w-0">
-                       <h4 className="font-black text-base text-white group-hover:text-primary transition-colors tracking-tight">{c.name}</h4>
+                       <h4 className="font-black text-base text-white group-hover:text-primary transition-colors tracking-tight truncate">{c.name}</h4>
                        <p className="text-[10px] font-black text-gray-500 uppercase tracking-widest mt-1.5">{c.members}</p>
                      </div>
-                     <div className="w-10 h-10 rounded-xl bg-surface/60 flex items-center justify-center text-gray-700 group-hover:text-primary group-hover:bg-primary/10 transition-all">
+                     <div className="w-10 h-10 rounded-xl bg-surface/60 flex items-center justify-center text-gray-700 group-hover:text-primary group-hover:bg-primary/10 transition-all shrink-0">
                         <ArrowRight size={18} />
                      </div>
                    </div>
@@ -422,6 +429,13 @@ export default function Feed() {
 
          </div>
       </div>
+
+      <ImageViewerModal
+        isOpen={!!selectedArtwork}
+        onClose={() => setSelectedArtwork(null)}
+        artwork={selectedArtwork}
+        onDeleted={handleArtworkDeleted}
+      />
     </div>
   );
 }

@@ -195,7 +195,7 @@ export default function Competitions() {
       )}
 
       {/* Competition Navigation */}
-      <div className="flex gap-2 bg-dark-card/40 p-2 rounded-[1.5rem] border border-white/5 w-fit overflow-x-auto hide-scrollbar snap-x">
+      <div className="flex gap-2 bg-dark-card/40 p-2 rounded-[1.5rem] border border-white/5 w-full sm:w-fit max-w-full overflow-x-auto hide-scrollbar snap-x">
         {(user?.role === 'admin'
           ? [['all','All Competitions'],['active','Active Competitions'],['ended','Ended'],['pending','Awaiting Review']]
           : [['all','All'],['active','Active'],['ended','Ended'],['mine','My Proposals']]
@@ -203,7 +203,7 @@ export default function Competitions() {
           <button 
             key={key} 
             onClick={() => setTab(key)}
-            className={`px-8 py-3.5 text-[10px] font-black uppercase tracking-[0.2em] whitespace-nowrap rounded-xl transition-all duration-500 snap-center ${tab === key ? 'bg-primary text-white shadow-xl shadow-primary/20 scale-105' : 'text-gray-500 hover:text-white hover:bg-white/5'}`}
+            className={`px-5 sm:px-8 py-3 sm:py-3.5 text-[10px] font-black uppercase tracking-[0.2em] whitespace-nowrap rounded-xl transition-all duration-500 snap-center ${tab === key ? 'bg-primary text-white shadow-xl shadow-primary/20 sm:scale-105' : 'text-gray-500 hover:text-white hover:bg-white/5'}`}
           >
             {label}
             {key === 'pending' && comps.filter(c => c.status === 'pending').length > 0 && (
@@ -227,9 +227,9 @@ export default function Competitions() {
           <p className="text-gray-500 font-medium mb-10 max-w-xs mx-auto">No competitions yet. Create one to get started.</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-10">
           {filteredComps.map(c => (
-            <div key={c._id} className="bg-dark-card border border-white/5 rounded-[3rem] p-10 flex flex-col group hover:border-primary/40 transition-all duration-500 hover:shadow-2xl hover:shadow-primary/10 relative overflow-hidden">
+            <div key={c._id} className="bg-dark-card border border-white/5 rounded-3xl sm:rounded-[3rem] p-6 sm:p-10 flex flex-col group hover:border-primary/40 transition-all duration-500 hover:shadow-2xl hover:shadow-primary/10 relative overflow-hidden">
               <div className="absolute -top-10 -right-10 w-40 h-40 bg-primary/5 rounded-full blur-[60px] group-hover:bg-primary/10 transition-colors" />
               
               {/* Card Meta */}
@@ -318,7 +318,7 @@ export default function Competitions() {
               )}
 
               {/* Actions */}
-              <div className="flex items-center justify-between gap-6 pt-8 border-t border-white/5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-6 pt-6 sm:pt-8 border-t border-white/5">
                 <div className="flex -space-x-3">
                   {(c.participants || []).slice(0, 5).map((p, idx) => (
                     <div key={idx} className="h-10 w-10 rounded-full border-4 border-dark-card bg-surface flex items-center justify-center text-[10px] font-black text-gray-500 ring-1 ring-white/5">
