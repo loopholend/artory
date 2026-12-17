@@ -38,6 +38,7 @@ export default function Upload() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!file) return toast.error('Please choose an image');
+    if (!form.title.trim() || !form.description.trim() || !form.tags.trim()) return toast.error('fill details');
     if (form.isAdultContent && !isAdultUser) return toast.error('Age verification is required for adult content');
     setLoading(true);
     const formData = new FormData();
@@ -52,28 +53,28 @@ export default function Upload() {
   };
 
   return (
-    <div className="max-w-6xl mx-auto animate-fade-in pb-32 px-6 lg:px-8 selection:bg-primary selection:text-white">
+    <div className="max-w-6xl mx-auto animate-fade-in pb-20 sm:pb-32 selection:bg-primary selection:text-white">
       {/* UI Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-10 mb-16 bg-dark-card border border-white/5 p-12 rounded-[3.5rem] shadow-[0_40px_80px_-20px_rgba(0,0,0,0.8)] relative overflow-hidden group">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 sm:gap-10 mb-8 sm:mb-16 bg-dark-card border border-white/5 p-6 sm:p-12 rounded-3xl sm:rounded-[3.5rem] shadow-[0_40px_80px_-20px_rgba(0,0,0,0.8)] relative overflow-hidden group">
         <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full -mr-32 -mt-32 blur-3xl opacity-40" />
         
-        <div className="flex items-center gap-8 relative z-10">
-          <button onClick={() => navigate(-1)} className="w-16 h-16 rounded-[1.5rem] bg-white/5 border border-white/5 flex items-center justify-center text-gray-500 hover:text-primary transition-all hover:border-primary/40 group/back">
-            <ArrowLeft size={24} className="group-hover/back:-translate-x-1 transition-transform" />
+        <div className="flex items-center gap-4 sm:gap-8 relative z-10">
+          <button onClick={() => navigate(-1)} className="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl sm:rounded-[1.5rem] bg-white/5 border border-white/5 flex items-center justify-center text-gray-500 hover:text-primary transition-all hover:border-primary/40 group/back shrink-0">
+            <ArrowLeft size={22} className="group-hover/back:-translate-x-1 transition-transform" />
           </button>
-          <div className="space-y-2">
+          <div className="space-y-1.5 sm:space-y-2">
             <div className="flex items-center gap-3">
                <div className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
                <span className="text-[10px] font-black text-primary uppercase tracking-[0.4em] italic">Post Station</span>
             </div>
-            <h1 className="text-4xl lg:text-5xl font-black text-white tracking-tighter leading-none">
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tighter leading-none">
               Publish <span className="text-primary italic">Art</span>
             </h1>
-            <p className="text-gray-500 font-medium text-lg">Upload your latest artwork to Artory.</p>
+            <p className="text-gray-500 font-medium text-sm sm:text-lg">Upload your latest artwork to Artory.</p>
           </div>
         </div>
 
-        <div className="flex items-center gap-6 relative z-10">
+        <div className="hidden sm:flex items-center gap-6 relative z-10">
            <div className="bg-primary/10 border border-primary/20 px-8 py-4 rounded-2xl flex items-center gap-4">
               <Sparkles size={24} className="text-primary animate-pulse" />
               <div className="text-left">
@@ -84,14 +85,14 @@ export default function Upload() {
         </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+      <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-12">
         {/* Left Side: Art Drop Zone */}
-        <div className="space-y-10">
+        <div className="space-y-6 sm:space-y-10">
           <div
             onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
             onDragLeave={() => setDragging(false)}
             onDrop={handleDrop}
-            className={`relative rounded-[3.5rem] border-2 border-dashed transition-all duration-700 min-h-[560px] flex items-center justify-center overflow-hidden shadow-2xl group/drop ${dragging ? 'border-primary bg-primary/10 scale-[0.98]' : 'border-white/10 bg-surface/20 hover:border-primary/40'}`}
+            className={`relative rounded-3xl sm:rounded-[3.5rem] border-2 border-dashed transition-all duration-700 min-h-[300px] sm:min-h-[460px] lg:min-h-[560px] flex items-center justify-center overflow-hidden shadow-2xl group/drop ${dragging ? 'border-primary bg-primary/10 scale-[0.98]' : 'border-white/10 bg-surface/20 hover:border-primary/40'}`}
           >
             {preview ? (
               <div className="relative w-full h-full p-8 flex items-center justify-center group/preview">
@@ -108,14 +109,14 @@ export default function Upload() {
                 </div>
               </div>
             ) : (
-              <label className="flex flex-col items-center justify-center h-full w-full cursor-pointer p-16 text-center group/label">
-                <div className="w-28 h-28 rounded-[2.5rem] bg-primary/10 flex items-center justify-center mb-10 ring-4 ring-primary/5 shadow-2xl group-hover/label:scale-110 group-hover/label:rotate-6 transition-all duration-700 relative">
+              <label className="flex flex-col items-center justify-center h-full w-full cursor-pointer p-8 sm:p-16 text-center group/label">
+                <div className="w-20 h-20 sm:w-28 sm:h-28 rounded-3xl sm:rounded-[2.5rem] bg-primary/10 flex items-center justify-center mb-6 sm:mb-10 ring-4 ring-primary/5 shadow-2xl group-hover/label:scale-110 group-hover/label:rotate-6 transition-all duration-700 relative">
                   <div className="absolute inset-0 bg-primary/20 blur-2xl rounded-full opacity-0 group-hover/label:opacity-100 transition-opacity" />
-                  <CloudUpload size={48} className="text-primary relative z-10" />
+                  <CloudUpload size={40} className="text-primary relative z-10" />
                 </div>
-                <h3 className="text-white font-black text-3xl mb-4 tracking-tighter">Inject Visual Core</h3>
-                <p className="text-gray-500 text-lg font-medium max-w-[280px] mb-12 leading-relaxed">Add your artwork. Drag and drop a file or browse your device.</p>
-                <div className="bg-gradient-to-r from-primary to-accent text-white font-black px-12 py-5 rounded-[1.5rem] text-[11px] uppercase tracking-[0.4em] shadow-2xl shadow-primary/30 hover:shadow-primary/60 hover:-translate-y-1 active:scale-95 transition-all">
+                <h3 className="text-white font-black text-2xl sm:text-3xl mb-3 sm:mb-4 tracking-tighter">Inject Visual Core</h3>
+                <p className="text-gray-500 text-sm sm:text-lg font-medium max-w-[280px] mb-8 sm:mb-12 leading-relaxed">Add your artwork. Drag and drop a file or browse your device.</p>
+                <div className="bg-gradient-to-r from-primary to-accent text-white font-black px-10 sm:px-12 py-4 sm:py-5 rounded-2xl sm:rounded-[1.5rem] text-[11px] uppercase tracking-[0.4em] shadow-2xl shadow-primary/30 hover:shadow-primary/60 hover:-translate-y-1 active:scale-95 transition-all">
                   Start
                 </div>
                 <input type="file" accept="image/*" onChange={(e) => handleFile(e.target.files[0])} className="hidden" />
@@ -153,8 +154,8 @@ export default function Upload() {
         </div>
 
         {/* Right Side: Form */}
-        <div className="space-y-10">
-          <div className="bg-dark-card border border-white/5 rounded-[3.5rem] p-12 space-y-10 shadow-[0_40px_80px_-20px_rgba(0,0,0,0.8)] relative group/console">
+        <div className="space-y-6 sm:space-y-10">
+          <div className="bg-dark-card border border-white/5 rounded-3xl sm:rounded-[3.5rem] p-6 sm:p-12 space-y-6 sm:space-y-10 shadow-[0_40px_80px_-20px_rgba(0,0,0,0.8)] relative group/console">
             <div className="absolute inset-0 bg-primary/5 opacity-0 group-hover/console:opacity-100 transition-opacity duration-1000 pointer-events-none" />
             
             {/* Title */}

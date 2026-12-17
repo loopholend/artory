@@ -110,7 +110,7 @@ export default function MarketplaceChat() {
   if (!chat) return <div className="flex justify-center py-20"><div className="w-10 h-10 border-3 border-primary/30 border-t-primary rounded-full animate-spin" /></div>;
 
   return (
-    <div className="grid xl:grid-cols-[1fr_320px] gap-5 h-[calc(100vh-7rem)] animate-fade-in">
+    <div className="grid xl:grid-cols-[1fr_320px] gap-5 min-h-[540px] xl:h-[calc(100vh-7rem)] animate-fade-in">
       <section className="card p-0 flex flex-col overflow-hidden">
         <div className="p-4 border-b border-dark-border flex items-center justify-between gap-3">
           <div>

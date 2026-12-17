@@ -33,7 +33,11 @@ export default function Register() {
     }
     setLoading(true);
     try {
-      await register(form);
+      await register({
+        ...form,
+        username: form.username.trim(),
+        email: form.email.trim().toLowerCase(),
+      });
       toast.success('Welcome to the group, Artist!');
       navigate('/feed');
     } catch (err) {
@@ -110,6 +114,7 @@ export default function Register() {
                 <div className="space-y-2">
                   <label className="text-[10px] font-black text-gray-500 uppercase tracking-[0.2em] ml-1 flex items-center gap-2"><User size={12}/> Artist Name</label>
                   <input
+                    autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="username"
                     value={form.username} onChange={e => setForm({ ...form, username: e.target.value })}
                     placeholder="your_unique_id"
                     className="w-full bg-surface/40 border border-dark-border/40 rounded-[1.25rem] px-6 py-4 text-white placeholder-gray-600 focus:outline-none focus:border-primary/60 focus:bg-surface/60 transition-all text-sm font-medium"
@@ -120,7 +125,8 @@ export default function Register() {
                 <div className="space-y-2">
                   <label className="text-[10px] font-black text-gray-500 uppercase tracking-[0.2em] ml-1 flex items-center gap-2"><Mail size={12}/> Secure Mail</label>
                   <input
-                    type="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })}
+                    type="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="email"
+                    value={form.email} onChange={e => setForm({ ...form, email: e.target.value })}
                     placeholder="artist@artory.io"
                     className="w-full bg-surface/40 border border-dark-border/40 rounded-[1.25rem] px-6 py-4 text-white placeholder-gray-600 focus:outline-none focus:border-primary/60 focus:bg-surface/60 transition-all text-sm font-medium"
                     required

@@ -10,18 +10,30 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [showPw, setShowPw] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
   const { login } = useAuth();
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setErrorMsg('');
+    const identifier = email.trim();
+    if (!identifier || !password) {
+      setErrorMsg('Please enter your email or username and password.');
+      return;
+    }
     setLoading(true);
     try {
-      await login(email, password);
+      await login(identifier, password);
       toast.success('Welcome back to the group!');
       navigate('/feed');
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Login failed');
+      const msg = err.response?.data?.message
+        || (err.code === 'ERR_NETWORK' || !err.response
+          ? 'Network error: unable to reach server. Please check your connection.'
+          : 'Wrong email or password');
+      setErrorMsg(msg);
+      toast.error(msg);
     } finally { setLoading(false); }
   };
 
@@ -86,12 +98,24 @@ export default function Login() {
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-6">
+            {errorMsg && (
+              <div role="alert" className="rounded-2xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-xs font-bold text-red-300 leading-relaxed">
+                {errorMsg}
+              </div>
+            )}
             <div className="space-y-2">
-              <label className="text-[10px] font-black text-gray-500 uppercase tracking-[0.2em] ml-1">Authentication Mail</label>
+              <label className="text-[10px] font-black text-gray-500 uppercase tracking-[0.2em] ml-1">Email or Username</label>
               <div className="relative group">
                 <input
-                  type="email" value={email} onChange={e => setEmail(e.target.value)}
-                  placeholder="artist@artory.io"
+                  type="text"
+                  inputMode="email"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  autoComplete="username"
+                  value={email}
+                  onChange={e => setEmail(e.target.value)}
+                  placeholder="artist@artory.io or username"
                   className="w-full bg-surface/40 border border-dark-border/40 rounded-[1.25rem] px-6 py-4 text-white placeholder-gray-600 focus:outline-none focus:border-primary/60 focus:bg-surface/60 transition-all text-sm font-medium"
                   required
                 />
@@ -101,11 +125,14 @@ export default function Login() {
             <div className="space-y-2">
               <div className="flex justify-between items-center px-1">
                  <label className="text-[10px] font-black text-gray-500 uppercase tracking-[0.2em]">Secure Phrase</label>
-                 <button type="button" className="text-[9px] font-black text-primary uppercase tracking-widest hover:underline">Forgot Key?</button>
+                 <button type="button" onClick={() => toast('Contact support or create a new account if needed.')} className="text-[9px] font-black text-primary uppercase tracking-widest hover:underline">Forgot Key?</button>
               </div>
               <div className="relative group">
                 <input
-                  type={showPw ? 'text' : 'password'} value={password} onChange={e => setPassword(e.target.value)}
+                  type={showPw ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={e => setPassword(e.target.value)}
                   placeholder="••••••••"
                   className="w-full bg-surface/40 border border-dark-border/40 rounded-[1.25rem] px-6 py-4 text-white placeholder-gray-600 focus:outline-none focus:border-primary/60 focus:bg-surface/60 transition-all text-sm font-medium pr-14"
                   required
