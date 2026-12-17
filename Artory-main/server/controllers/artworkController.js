@@ -103,16 +103,23 @@ const likeArtwork = async (req, res) => {
     const artwork = await Artwork.findById(req.params.id);
     if (!artwork) return res.status(404).json({ message: 'Not found' });
 
-    const liked = artwork.likes.includes(req.user._id);
-    if (liked) artwork.likes.pull(req.user._id);
-    else {
-      artwork.likes.push(req.user._id);
-      if (artwork.artist.toString() !== req.user._id.toString()) {
-        await createNotification(req, { recipient: artwork.artist, sender: req.user._id, type: 'like', message: `${req.user.username} liked your artwork`, link: `/artwork/${artwork._id}` });
-      }
+    const userId = req.user._id.toString();
+    const liked = (artwork.likes || []).some(id => id.toString() === userId);
+    const updateOp = liked
+      ? { $pull: { likes: req.user._id } }
+      : { $addToSet: { likes: req.user._id } };
+
+    let updated = await Artwork.findByIdAndUpdate(req.params.id, updateOp, { new: true });
+    const uniqueLikes = [...new Set((updated?.likes || []).map(id => id.toString()))];
+    if (updated && uniqueLikes.length !== (updated.likes || []).length) {
+      updated = await Artwork.findByIdAndUpdate(req.params.id, { $set: { likes: uniqueLikes } }, { new: true });
     }
-    await artwork.save();
-    res.json({ likes: artwork.likes.length, liked: !liked });
+
+    if (!liked && artwork.artist && artwork.artist.toString() !== userId) {
+      await createNotification(req, { recipient: artwork.artist, sender: req.user._id, type: 'like', message: `${req.user.username} liked your artwork`, link: `/artwork/${artwork._id}` });
+    }
+
+    res.json({ likes: uniqueLikes.length, liked: !liked, likesIds: uniqueLikes });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }

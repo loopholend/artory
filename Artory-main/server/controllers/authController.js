@@ -12,11 +12,19 @@ const canViewAdultContent = (user) => user?.role === 'admin' || Number(user?.age
 const adultFilterFor = (user) => canViewAdultContent(user) ? {} : { isAdultContent: { $ne: true } };
 
 // @POST /api/auth/register
+const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 const register = async (req, res) => {
   try {
-    const { username, email, password, bio, skills, artInterests } = req.body;
+    const { bio, skills, artInterests } = req.body;
+    const username = typeof req.body.username === 'string' ? req.body.username.trim() : '';
+    const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+    const password = typeof req.body.password === 'string' ? req.body.password : '';
     const age = normalizeAge(req.body.age);
 
+    if (!username || !email || !password) {
+      return res.status(400).json({ message: 'Please provide username, email, and password' });
+    }
     if (!age || age < 1 || age > 120) {
       return res.status(400).json({ message: 'Please enter a valid age' });
     }
@@ -38,6 +46,10 @@ const register = async (req, res) => {
       token: generateToken(user._id)
     });
   } catch (err) {
+    if (err.code === 11000) {
+      const field = Object.keys(err.keyPattern || {})[0];
+      return res.status(400).json({ message: field === 'username' ? 'Username already taken' : 'Email already exists' });
+    }
     res.status(500).json({ message: err.message });
   }
 };
@@ -45,9 +57,26 @@ const register = async (req, res) => {
 // @POST /api/auth/login
 const login = async (req, res) => {
   try {
-    const { email, password } = req.body;
-    const user = await User.findOne({ email });
-    if (!user || !(await bcrypt.compare(password, user.password)))
+    const rawIdentifier = typeof req.body.email === 'string'
+      ? req.body.email.trim()
+      : (typeof req.body.identifier === 'string' ? req.body.identifier.trim() : '');
+    const password = typeof req.body.password === 'string' ? req.body.password : '';
+
+    if (!rawIdentifier || !password) {
+      return res.status(400).json({ message: 'Please enter email/username and password' });
+    }
+
+    const normalizedEmail = rawIdentifier.toLowerCase();
+    let user = await User.findOne({ email: normalizedEmail });
+    if (!user && rawIdentifier.includes('@')) {
+      user = await User.findOne({ email: new RegExp(`^${escapeRegex(rawIdentifier)}$`, 'i') });
+    }
+    if (!user && !rawIdentifier.includes('@')) {
+      user = await User.findOne({ username: rawIdentifier })
+        || await User.findOne({ username: new RegExp(`^${escapeRegex(rawIdentifier)}$`, 'i') });
+    }
+
+    if (!user || !user.password || !(await bcrypt.compare(password, user.password)))
       return res.status(401).json({ message: 'Invalid credentials' });
 
     res.json({
