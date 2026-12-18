@@ -12,6 +12,7 @@ import ImageViewerModal from '../components/ImageViewerModal';
 import ReportButton from '../components/ReportButton';
 import CreatePostModal from '../components/CreatePostModal';
 import { useLikes } from '../context/LikeContext';
+import { appendUniqueMessage } from '../lib/utils';
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api','') || 'http://localhost:5000';
 const mediaSrc = (path, version) => {
@@ -65,6 +66,8 @@ export default function CommunityView() {
   const [chatMessages, setChatMessages] = useState([]);
   const [chatMsg, setChatMsg] = useState('');
   const [chatReplyTo, setChatReplyTo] = useState(null);
+  const [sendingChat, setSendingChat] = useState(false);
+  const sendingChatRef = useRef(false);
   const chatEndRef = useRef(null);
 
   const fetchCommunity = async (isMounted = () => true) => {
@@ -96,11 +99,12 @@ export default function CommunityView() {
 
   useEffect(() => {
     if (!socket || !id) return;
+    const handleReceiveMessage = (msg) => {
+      setChatMessages(prev => appendUniqueMessage(prev, msg));
+    };
     socket.emit('join_community_room', id);
-    socket.on('receive_community_message', (msg) => {
-      setChatMessages(prev => [...prev, msg]);
-    });
-    return () => { socket.off('receive_community_message'); };
+    socket.on('receive_community_message', handleReceiveMessage);
+    return () => { socket.off('receive_community_message', handleReceiveMessage); };
   }, [socket, id]);
 
   useEffect(() => {
@@ -215,23 +219,31 @@ export default function CommunityView() {
 
   const handleSendChatMsg = async (e) => {
     e.preventDefault();
-    if (!chatMsg.trim()) return;
+    if (!chatMsg.trim() || sendingChatRef.current) return;
+    sendingChatRef.current = true;
+    setSendingChat(true);
     try {
       const payload = { message: chatMsg };
       if (chatReplyTo) payload.replyTo = chatReplyTo;
       const res = await api.post(`/community/${id}/messages`, payload);
+      setChatMessages(prev => appendUniqueMessage(prev, res.data));
       if (socket) {
         socket.emit('send_community_message', {
+          _id: res.data._id,
           communityId: id,
-          message: chatMsg,
+          message: res.data.message,
           senderInfo: { _id: user._id, username: user.username, profileImage: user.profileImage },
-          replyTo: chatReplyTo || null,
+          replyTo: res.data.replyTo || null,
+          createdAt: res.data.createdAt,
         });
       }
-      setChatMessages(prev => [...prev, res.data]);
       setChatMsg('');
       setChatReplyTo(null);
     } catch { toast.error('Message failed'); }
+    finally {
+      sendingChatRef.current = false;
+      setSendingChat(false);
+    }
   };
 
   const tabs = ['feed', 'chat', 'members', ...(isAdmin ? ['requests'] : [])];
@@ -558,7 +570,7 @@ export default function CommunityView() {
                       const imgSrc = sImg ? (sImg.startsWith('http') ? sImg : `${API_BASE}${sImg}`) : null;
                       
                       return (
-                        <div key={i} className={`flex gap-5 group/msg relative ${isMe ? 'flex-row-reverse' : ''} animate-fade-in`}>
+                        <div key={m._id || i} className={`flex gap-5 group/msg relative ${isMe ? 'flex-row-reverse' : ''} animate-fade-in`}>
                           <button
                             onClick={() => senderId && navigate(`/profile/${senderId}`)}
                             className="w-11 h-11 rounded-[1.25rem] bg-surface/40 flex-shrink-0 flex items-center justify-center text-xs font-black text-primary overflow-hidden border border-white/5 shadow-2xl self-end hover:scale-110 transition-all hover:border-primary/40 group-hover/msg:rotate-3 duration-500"
@@ -619,7 +631,7 @@ export default function CommunityView() {
                       className="w-full bg-surface/40 backdrop-blur-3xl border-2 border-white/5 rounded-2xl sm:rounded-[2.5rem] pl-4 sm:pl-20 pr-20 sm:pr-40 py-4 sm:py-6 text-sm sm:text-[15px] font-medium text-white placeholder-gray-600 focus:outline-none focus:border-primary/50 transition-all duration-500 shadow-inner group-focus-within/input:bg-surface/60"
                     />
                     <div className="absolute right-2 sm:right-6 flex items-center gap-4">
-                       <button type="submit" disabled={!chatMsg.trim()} className="h-10 sm:h-14 px-4 sm:px-8 bg-gradient-to-r from-primary to-accent rounded-xl sm:rounded-[1.5rem] flex items-center justify-center gap-3 text-white shadow-2xl shadow-primary/40 hover:shadow-primary/60 transition-all sm:hover:-translate-y-1 active:scale-95 disabled:opacity-20 disabled:translate-y-0 group/send">
+                       <button type="submit" disabled={sendingChat || !chatMsg.trim()} className="h-10 sm:h-14 px-4 sm:px-8 bg-gradient-to-r from-primary to-accent rounded-xl sm:rounded-[1.5rem] flex items-center justify-center gap-3 text-white shadow-2xl shadow-primary/40 hover:shadow-primary/60 transition-all sm:hover:-translate-y-1 active:scale-95 disabled:opacity-20 disabled:translate-y-0 group/send">
                           <span className="text-[10px] font-black uppercase tracking-[0.3em] hidden sm:block">Send</span>
                           <Send size={18} className="group-hover/send:translate-x-1 group-hover/send:-translate-y-1 transition-transform" />
                        </button>

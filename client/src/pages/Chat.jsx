@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { useSocket } from '../context/SocketContext';
 import api from '../services/api';
 import toast from 'react-hot-toast';
+import { appendUniqueMessage } from '../lib/utils';
 import { Send, Search, Plus, X, Users, MessageCircle, CornerUpLeft, Edit3, LogOut, UserMinus, Check, MoreVertical, Paperclip, Smile, ShieldCheck, User, Zap, Info, ArrowLeft, ArrowRight, Shield, Command, Globe, Palette, BadgeCheck, Upload } from 'lucide-react';
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api','') || 'http://localhost:5000';
@@ -95,6 +96,8 @@ export default function Chat() {
   const [dmMsg, setDmMsg] = useState('');
   const [dmReplyTo, setDmReplyTo] = useState(null);
   const [typing, setTyping] = useState(false);
+  const [sending, setSending] = useState(false);
+  const sendingRef = useRef(false);
 
   const [groups, setGroups] = useState([]);
   const [selectedGroup, setSelectedGroup] = useState(null);
@@ -134,58 +137,114 @@ export default function Chat() {
 
   useEffect(() => {
     if (selectedDM && socket) {
-      api.get(`/chat/${selectedDM._id}`).then(r => setDmMessages(r.data));
+      let active = true;
+      const handleReceiveMessage = (m) => setDmMessages(prev => appendUniqueMessage(prev, m));
+      const handleTyping = () => setTyping(true);
+      const handleStopTyping = () => setTyping(false);
+
+      api.get(`/chat/${selectedDM._id}`).then(r => {
+        if (active) setDmMessages(r.data);
+      }).catch(() => {});
       socket.emit('join_room', { senderId: user._id, receiverId: selectedDM._id });
-      socket.on('receive_message', m => setDmMessages(prev => [...prev, m]));
-      socket.on('user_typing', () => setTyping(true));
-      socket.on('user_stop_typing', () => setTyping(false));
-      return () => { socket.off('receive_message'); socket.off('user_typing'); socket.off('user_stop_typing'); };
+      socket.on('receive_message', handleReceiveMessage);
+      socket.on('user_typing', handleTyping);
+      socket.on('user_stop_typing', handleStopTyping);
+      return () => {
+        active = false;
+        socket.off('receive_message', handleReceiveMessage);
+        socket.off('user_typing', handleTyping);
+        socket.off('user_stop_typing', handleStopTyping);
+      };
     }
   }, [selectedDM, socket, user._id]);
 
   useEffect(() => {
     if (selectedGroup && socket) {
-      api.get(`/groups/${selectedGroup._id}/messages`).then(r => setGroupMessages(r.data));
+      let active = true;
+      const handleReceiveGroupMessage = (m) => setGroupMessages(prev => appendUniqueMessage(prev, m));
+
+      api.get(`/groups/${selectedGroup._id}/messages`).then(r => {
+        if (active) setGroupMessages(r.data);
+      }).catch(() => {});
       socket.emit('join_group_room', selectedGroup._id);
-      socket.on('receive_group_message', m => setGroupMessages(prev => [...prev, m]));
-      return () => { socket.off('receive_group_message'); };
+      socket.on('receive_group_message', handleReceiveGroupMessage);
+      return () => {
+        active = false;
+        socket.off('receive_group_message', handleReceiveGroupMessage);
+      };
     }
   }, [selectedGroup, socket]);
 
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [dmMessages, groupMessages]);
 
+  const sendChatPayload = async ({ endpoint, payload, setList, emitEvent, buildSocketPayload, onSuccess }) => {
+    if (sendingRef.current) return;
+    sendingRef.current = true;
+    setSending(true);
+    try {
+      const res = await api.post(endpoint, payload);
+      setList(prev => appendUniqueMessage(prev, res.data));
+      if (socket) {
+        socket.emit(emitEvent, buildSocketPayload(res.data));
+      }
+      onSuccess();
+    } catch {
+      toast.error('Failed to send message');
+    } finally {
+      sendingRef.current = false;
+      setSending(false);
+    }
+  };
+
   const sendDM = async e => {
     e.preventDefault();
     if (!dmMsg.trim() || !selectedDM) return;
-    try {
-      const payload = { message: dmMsg };
-      if (dmReplyTo) payload.replyTo = dmReplyTo;
-      const res = await api.post(`/chat/${selectedDM._id}`, payload);
-      if (socket) socket.emit('send_message', {
-        senderId: user._id, receiverId: selectedDM._id, message: dmMsg,
+    const payload = { message: dmMsg };
+    if (dmReplyTo) payload.replyTo = dmReplyTo;
+    await sendChatPayload({
+      endpoint: `/chat/${selectedDM._id}`,
+      payload,
+      setList: setDmMessages,
+      emitEvent: 'send_message',
+      buildSocketPayload: (msg) => ({
+        _id: msg._id,
+        senderId: user._id,
+        receiverId: selectedDM._id,
+        message: msg.message,
         senderInfo: { _id: user._id, username: user.username, profileImage: user.profileImage },
-        replyTo: dmReplyTo || null,
-      });
-      setDmMessages(prev => [...prev, res.data]);
-      setDmMsg(''); setDmReplyTo(null);
-    } catch {}
+        replyTo: msg.replyTo || null,
+        createdAt: msg.createdAt,
+      }),
+      onSuccess: () => {
+        setDmMsg('');
+        setDmReplyTo(null);
+      },
+    });
   };
 
   const sendGroupMsg = async e => {
     e.preventDefault();
     if (!groupMsg.trim() || !selectedGroup) return;
-    try {
-      const payload = { message: groupMsg };
-      if (groupReplyTo) payload.replyTo = groupReplyTo;
-      const res = await api.post(`/groups/${selectedGroup._id}/messages`, payload);
-      if (socket) socket.emit('send_group_message', {
-        groupId: selectedGroup._id, message: groupMsg,
+    const payload = { message: groupMsg };
+    if (groupReplyTo) payload.replyTo = groupReplyTo;
+    await sendChatPayload({
+      endpoint: `/groups/${selectedGroup._id}/messages`,
+      payload,
+      setList: setGroupMessages,
+      emitEvent: 'send_group_message',
+      buildSocketPayload: (msg) => ({
+        _id: msg._id,
+        groupId: selectedGroup._id,
+        message: msg.message,
         senderInfo: { _id: user._id, username: user.username, profileImage: user.profileImage },
-        replyTo: groupReplyTo || null,
-      });
-      setGroupMessages(prev => [...prev, res.data]);
-      setGroupMsg(''); setGroupReplyTo(null);
-    } catch {}
+        replyTo: msg.replyTo || null,
+        createdAt: msg.createdAt,
+      }),
+      onSuccess: () => {
+        setGroupMsg('');
+        setGroupReplyTo(null);
+      },
+    });
   };
 
   const searchUsers = async q => {
@@ -497,7 +556,7 @@ export default function Chat() {
                       const senderId = m.sender?._id || m.sender;
                       const isMe = senderId === user._id || senderId?.toString() === user._id;
                       return (
-                        <MessageBubble key={i} m={m} isMe={isMe} mode={mode} navigate={navigate}
+                        <MessageBubble key={m._id || i} m={m} isMe={isMe} mode={mode} navigate={navigate}
                           onReply={r => { if (mode === 'dm') setDmReplyTo(r); else setGroupReplyTo(r); }}
                         />
                       );
@@ -527,7 +586,7 @@ export default function Chat() {
                     />
                     <div className="absolute right-2 sm:right-6 flex items-center gap-4">
 
-                       <button type="submit" disabled={!(mode === 'dm' ? dmMsg : groupMsg).trim()} className="h-10 sm:h-14 px-4 sm:px-8 bg-gradient-to-r from-primary to-accent rounded-xl sm:rounded-[1.5rem] flex items-center justify-center gap-3 text-white shadow-2xl shadow-primary/40 hover:shadow-primary/60 transition-all sm:hover:-translate-y-1 active:scale-95 disabled:opacity-20 disabled:translate-y-0 group/send">
+                       <button type="submit" disabled={sending || !(mode === 'dm' ? dmMsg : groupMsg).trim()} className="h-10 sm:h-14 px-4 sm:px-8 bg-gradient-to-r from-primary to-accent rounded-xl sm:rounded-[1.5rem] flex items-center justify-center gap-3 text-white shadow-2xl shadow-primary/40 hover:shadow-primary/60 transition-all sm:hover:-translate-y-1 active:scale-95 disabled:opacity-20 disabled:translate-y-0 group/send">
                           <span className="text-[10px] font-black uppercase tracking-[0.3em] hidden sm:block">Send</span>
                           <Send size={18} className="group-hover/send:translate-x-1 group-hover/send:-translate-y-1 transition-transform" />
                        </button>

@@ -1,5 +1,19 @@
 const onlineUsers = new Map();
 
+/**
+ * Normalize a real-time chat payload and preserve persisted IDs/timestamps.
+ */
+function buildSocketMessage({ _id, message, senderInfo, replyTo, createdAt, ...extra }) {
+  return {
+    ...(_id ? { _id } : {}),
+    ...extra,
+    sender: senderInfo,
+    message,
+    replyTo: replyTo || null,
+    createdAt: createdAt || new Date(),
+  };
+}
+
 const socketHandler = (io) => {
   io.on('connection', (socket) => {
     console.log('🔌 Socket connected:', socket.id);
@@ -17,15 +31,17 @@ const socketHandler = (io) => {
       socket.join(room);
     });
 
-    socket.on('send_message', ({ senderId, receiverId, message, senderInfo, replyTo }) => {
+    socket.on('send_message', ({ _id, senderId, receiverId, message, senderInfo, replyTo, createdAt }) => {
       const room = [senderId, receiverId].sort().join('_');
-      io.to(room).emit('receive_message', {
-        sender: senderInfo,
+      // Use socket.to so the sender does not receive a duplicate copy after their HTTP POST update.
+      socket.to(room).emit('receive_message', buildSocketMessage({
+        _id,
         receiver: receiverId,
+        senderInfo,
         message,
-        replyTo: replyTo || null,
-        createdAt: new Date(),
-      });
+        replyTo,
+        createdAt,
+      }));
     });
 
     socket.on('typing', ({ senderId, receiverId }) => {
@@ -44,14 +60,16 @@ const socketHandler = (io) => {
       socket.join(`group_${groupId}`);
     });
 
-    socket.on('send_group_message', ({ groupId, message, senderInfo, replyTo }) => {
-      io.to(`group_${groupId}`).emit('receive_group_message', {
+    socket.on('send_group_message', ({ _id, groupId, message, senderInfo, replyTo, createdAt }) => {
+      // Exclude sending socket because the client already appends the persisted HTTP response.
+      socket.to(`group_${groupId}`).emit('receive_group_message', buildSocketMessage({
+        _id,
         group: groupId,
-        sender: senderInfo,
+        senderInfo,
         message,
-        replyTo: replyTo || null,
-        createdAt: new Date(),
-      });
+        replyTo,
+        createdAt,
+      }));
     });
 
     socket.on('group_typing', ({ groupId, userId }) => {
@@ -68,14 +86,15 @@ const socketHandler = (io) => {
       socket.join(`community_${communityId}`);
     });
 
-    socket.on('send_community_message', ({ communityId, message, senderInfo, replyTo }) => {
-      socket.to(`community_${communityId}`).emit('receive_community_message', {
+    socket.on('send_community_message', ({ _id, communityId, message, senderInfo, replyTo, createdAt }) => {
+      socket.to(`community_${communityId}`).emit('receive_community_message', buildSocketMessage({
+        _id,
         community: communityId,
-        sender: senderInfo,
+        senderInfo,
         message,
-        replyTo: replyTo || null,
-        createdAt: new Date(),
-      });
+        replyTo,
+        createdAt,
+      }));
     });
 
     socket.on('community_typing', ({ communityId, userId }) => {

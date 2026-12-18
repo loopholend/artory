@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useSocket } from '../context/SocketContext';
+import { appendUniqueMessage } from '../lib/utils';
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api','') || 'http://localhost:5000';
 
@@ -35,6 +36,12 @@ export default function MarketplaceChat() {
   const [files, setFiles] = useState([]);
   const [finalFiles, setFinalFiles] = useState([]);
   const [typing, setTyping] = useState(false);
+  const [sending, setSending] = useState(false);
+  const sendingRef = useRef(false);
+
+  const appendLocalMessage = (incoming) => {
+    setChat(prev => (prev ? { ...prev, messages: appendUniqueMessage(prev.messages, incoming) } : prev));
+  };
 
   useEffect(() => {
     api.get(`/marketplace/chats/${id}`).then(res => setChat(res.data)).catch(() => toast.error('Chat not found'));
@@ -42,22 +49,17 @@ export default function MarketplaceChat() {
 
   useEffect(() => {
     if (!socket || !id) return;
-    const appendMessage = (incoming) => {
-      setChat(prev => {
-        if (!prev) return prev;
-        const exists = (prev.messages || []).some(item => item._id && incoming._id && item._id === incoming._id);
-        return exists ? prev : { ...prev, messages: [...(prev.messages || []), incoming] };
-      });
-    };
+    const handleTyping = () => setTyping(true);
+    const handleStopTyping = () => setTyping(false);
     socket.emit('join_marketplace_chat', id);
-    socket.on('marketplace_message', appendMessage);
-    socket.on('marketplace_user_typing', () => setTyping(true));
-    socket.on('marketplace_user_stop_typing', () => setTyping(false));
+    socket.on('marketplace_message', appendLocalMessage);
+    socket.on('marketplace_user_typing', handleTyping);
+    socket.on('marketplace_user_stop_typing', handleStopTyping);
     return () => {
       socket.emit('leave_marketplace_chat', id);
-      socket.off('marketplace_message');
-      socket.off('marketplace_user_typing');
-      socket.off('marketplace_user_stop_typing');
+      socket.off('marketplace_message', appendLocalMessage);
+      socket.off('marketplace_user_typing', handleTyping);
+      socket.off('marketplace_user_stop_typing', handleStopTyping);
     };
   }, [socket, id]);
 
@@ -66,17 +68,11 @@ export default function MarketplaceChat() {
   const otherUser = chat?.requester?._id === user?._id ? chat?.artist : chat?.requester;
   const isArtist = chat?.artist?._id === user?._id;
 
-  const appendLocalMessage = (incoming) => {
-    setChat(prev => {
-      if (!prev) return prev;
-      const exists = (prev.messages || []).some(item => item._id && incoming._id && item._id === incoming._id);
-      return exists ? prev : { ...prev, messages: [...(prev.messages || []), incoming] };
-    });
-  };
-
   const sendMessage = async (e) => {
     e.preventDefault();
-    if (!message.trim() && files.length === 0) return;
+    if ((!message.trim() && files.length === 0) || sendingRef.current) return;
+    sendingRef.current = true;
+    setSending(true);
     const data = new FormData();
     data.append('message', message);
     files.forEach(file => data.append('attachments', file));
@@ -88,12 +84,18 @@ export default function MarketplaceChat() {
       if (socket) socket.emit('marketplace_stop_typing', { chatId: id, userId: user._id });
     } catch {
       toast.error('Failed to send message');
+    } finally {
+      sendingRef.current = false;
+      setSending(false);
     }
   };
 
   const submitFinal = async (e) => {
     e.preventDefault();
+    if (sendingRef.current) return;
     if (finalFiles.length === 0) return toast.error('Upload final artwork first');
+    sendingRef.current = true;
+    setSending(true);
     const data = new FormData();
     data.append('message', 'Final artwork submitted for review.');
     finalFiles.forEach(file => data.append('attachments', file));
@@ -104,6 +106,9 @@ export default function MarketplaceChat() {
       toast.success('Final artwork submitted');
     } catch {
       toast.error('Failed to submit artwork');
+    } finally {
+      sendingRef.current = false;
+      setSending(false);
     }
   };
 
@@ -156,7 +161,7 @@ export default function MarketplaceChat() {
               onBlur={() => socket?.emit('marketplace_stop_typing', { chatId: id, userId: user._id })}
               placeholder="Type a project message..."
             />
-            <button className="btn-primary px-4"><Send size={18} /></button>
+            <button disabled={sending || (!message.trim() && files.length === 0)} className="btn-primary px-4 disabled:opacity-50"><Send size={18} /></button>
           </div>
         </form>
       </section>
@@ -178,7 +183,7 @@ export default function MarketplaceChat() {
               <input type="file" multiple className="hidden" onChange={e => setFinalFiles(Array.from(e.target.files || []))} />
             </label>
             {finalFiles.length > 0 && <p className="text-xs text-gray-500">{finalFiles.map(f => f.name).join(', ')}</p>}
-            <button className="btn-primary w-full flex items-center justify-center gap-2"><FileUp size={16} /> Send for Review</button>
+            <button disabled={sending} className="btn-primary w-full flex items-center justify-center gap-2 disabled:opacity-50"><FileUp size={16} /> Send for Review</button>
           </form>
         )}
 
