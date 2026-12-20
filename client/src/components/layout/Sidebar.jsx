@@ -163,8 +163,11 @@ export default function Sidebar({ open, setOpen }) {
         <SidebarBody className="justify-between gap-6 bg-[#0c0d0f] h-full z-40 relative border-r border-white/5 shadow-2xl">
           <div className="flex flex-1 flex-col overflow-y-auto overflow-x-hidden hide-scrollbar">
             {/* Art Brand Section */}
-            <div className="flex items-center gap-4 mb-6 sm:mb-8 px-2 py-3 sm:py-4 group cursor-pointer" onClick={() => { navigate('/'); if (typeof window !== 'undefined' && window.innerWidth < 768) setOpen(false); }}>
-              <ArtoryLogo size={48} showText={open} />
+            <div
+              className={`flex items-center gap-4 mb-6 sm:mb-8 py-3 sm:py-4 group cursor-pointer ${open ? 'px-2' : 'justify-center px-0'}`}
+              onClick={() => { navigate('/'); if (typeof window !== 'undefined' && window.innerWidth < 768) setOpen(false); }}
+            >
+              <ArtoryLogo size={open ? 48 : 40} showText={open} />
             </div>
 
             {/* Navigation Grid */}
